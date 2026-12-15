@@ -8,6 +8,8 @@ public sealed class PowerShellService
     public async Task<string> RunAsync(string script, CancellationToken cancellationToken = default)
     {
         // PowerShell receives UTF-16LE Base64 to avoid quoting and encoding issues.
+        // Force UTF-8 output so Cyrillic device names survive PowerShell redirection.
+        script = "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)\n" + script;
         var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
         var start = new ProcessStartInfo
         {
