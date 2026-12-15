@@ -1,5 +1,4 @@
 using DriverMaster.Helpers;
-using WUApiLib;
 
 namespace DriverMaster.Models;
 
@@ -47,5 +46,5 @@ public class DriverUpdate : ObservableObject
         set => SetProperty(ref _progress, value);
     }
 
-    internal IUpdate? NativeUpdate { get; set; }
+    internal object? NativeUpdate { get; set; }
 }
