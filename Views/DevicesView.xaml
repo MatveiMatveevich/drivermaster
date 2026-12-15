@@ -1,0 +1,53 @@
+<UserControl x:Class="DriverMaster.Views.DevicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="8">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="Устройства компьютера" FontSize="25" FontWeight="SemiBold" />
+            <TextBlock Text="Сведения получены из Windows Management Instrumentation (WMI)." Foreground="{StaticResource TextSecondaryBrush}" Margin="0,6,0,12" />
+            <WrapPanel>
+                <TextBox Width="300" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Поиск по названию, производителю или ID" />
+                <ComboBox Width="230" Margin="10,0,0,0" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
+                <TextBlock Text="{Binding DeviceCount, StringFormat={}Всего устройств: {0}}" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="16,0,0,0" />
+            </WrapPanel>
+        </StackPanel>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="1.6*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+            <DataGrid Grid.Column="0" ItemsSource="{Binding FilteredDevices}" SelectedItem="{Binding SelectedDevice}" AutoGenerateColumns="False" IsReadOnly="True">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Устройство" Binding="{Binding Name}" Width="2*" />
+                    <DataGridTextColumn Header="Категория" Binding="{Binding Category}" Width="1.2*" />
+                    <DataGridTextColumn Header="Производитель" Binding="{Binding Manufacturer}" Width="1.2*" />
+                    <DataGridTextColumn Header="Версия драйвера" Binding="{Binding DriverVersion}" Width="1*" />
+                    <DataGridTextColumn Header="Дата" Binding="{Binding DriverDateText}" Width="0.8*" />
+                    <DataGridTextColumn Header="Состояние" Binding="{Binding Status}" Width="1*" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <Border Grid.Column="1" Style="{StaticResource Card}" Margin="14,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Сведения об устройстве" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,14" />
+                        <TextBlock Text="Название" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding SelectedDevice.Name, TargetNullValue='Выберите устройство'}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,3,0,12" />
+                        <TextBlock Text="Производитель / модель" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding SelectedDevice.Manufacturer}" TextWrapping="Wrap" Margin="0,3,0,12" />
+                        <TextBlock Text="Категория" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding SelectedDevice.Category}" Margin="0,3,0,12" />
+                        <TextBlock Text="Версия / дата драйвера" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding SelectedDevice.DriverVersion}" Margin="0,3,0,2" />
+                        <TextBlock Text="{Binding SelectedDevice.DriverDateText}" Margin="0,0,0,12" />
+                        <TextBlock Text="Состояние" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding SelectedDevice.Status}" Margin="0,3,0,12" />
+                        <TextBlock Text="Код устройства" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding SelectedDevice.DeviceId}" TextWrapping="Wrap" FontSize="11" Margin="0,3,0,12" />
+                        <TextBlock Text="Идентификаторы оборудования" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding SelectedDevice.HardwareIdText}" TextWrapping="Wrap" FontSize="10" Margin="0,3,0,12" />
+                        <TextBlock Text="INF-файл" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding SelectedDevice.DriverInf}" Margin="0,3,0,0" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

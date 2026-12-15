@@ -1,28 +1,42 @@
 # DriverMaster
 
-Windows WPF application (.NET 8, x64) for inventorying PnP devices and discovering/installing driver updates exposed by Windows Update Agent.
+Нативное Windows-приложение на C# / .NET 8 / WPF для просмотра устройств и поиска доступных обновлений драйверов через Windows Update Agent.
 
-## Build
-Requires Windows 10/11 x64 and .NET 8 SDK.
+## Сборка
+
+Требуется Windows 10/11 x64 и .NET 8 SDK:
 
 ```powershell
-dotnet restore
-dotnet build -c Release
-dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+dotnet restore .\DriverMaster.csproj
+dotnet build .\DriverMaster.csproj -c Release
+dotnet publish .\DriverMaster.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o .\publish
 ```
 
-## Current implementation
-- Dark purple WPF interface and section navigation.
-- Device inventory via `Win32_PnPSignedDriver` (System.Management).
-- Driver update discovery via Windows Update Agent COM query (`Type='Driver'`).
-- Download/install selected updates through Windows Update Agent.
-- Persistent operation journal in `%LOCALAPPDATA%\DriverMaster\journal.json`.
-- CSV device export and basic system information.
-- GitHub Actions workflow produces `DriverMaster-win-x64.zip`.
+GitHub Actions автоматически выполняет эти шаги на `windows-latest` и публикует `DriverMaster-win-x64.zip` как Artifact. Для GitHub Release достаточно создать тег вида `v1.0.0`.
 
-## Important limitations
-- Windows Update only exposes updates applicable/offered to this machine; this is not a universal driver catalog.
-- WUA metadata may not expose old/new driver versions, release dates, or exact download sizes. The UI intentionally shows `Неизвестно` rather than fabricating values.
-- Some updates require administrator privileges or a reboot. Run elevated if Windows requests it.
-- Restore point creation, backup/restore, automatic startup, language switching, notification settings, detailed progress/speed estimates, and full test coverage are not implemented yet.
-- Installation success is based on Windows Update Agent result codes; check Windows Update history / Device Manager after installation.
+## Что реализовано
+
+- WPF-интерфейс с тёмной графитовой и фиолетовой темой.
+- Разделы «Сканирование», «Драйверы», «Устройства», «Журнал», «Инструменты», «Настройки».
+- Перечень PnP-устройств, версий и дат драйверов из WMI (`Win32_PnPEntity`, `Win32_PnPSignedDriver`).
+- Поиск обновлений категории Driver через Windows Update Agent COM API.
+- Загрузка и установка выбранных обновлений через Windows Update Agent после явного подтверждения пользователя.
+- Подробности обновления, текущие версии из WMI, даты и размеры, если их предоставляет Windows Update. WUA не предоставляет структурированную новую версию драйвера через базовый интерфейс, поэтому новая версия может отображаться как «Неизвестно»; приложение не извлекает её догадкой из названия пакета.
+- Журнал операций и настройки в `%LOCALAPPDATA%\DriverMaster`.
+- Экспорт драйверов через `pnputil`, создание точки восстановления через Windows PowerShell, восстановление из INF-копии, экспорт CSV и сведения о системе.
+- Автоматическая сборка self-contained single-file ZIP для Windows x64.
+
+## Важные ограничения и безопасность
+
+- Приложение не поставляет собственный каталог драйверов: обновления ищутся только через Windows Update Agent.
+- Фактическая доступность обновлений зависит от Windows Update, конфигурации устройства и политики обновлений Windows.
+- Windows Update Agent не предоставляет приложению точный сетевой прогресс для синхронного `Download()`. Поэтому программа не показывает выдуманные МБ/секунды и проценты передачи.
+- Установка драйверов требует запуска программы с правами администратора. Приложение не запрашивает повышение прав при обычном просмотре устройств.
+- Создание точки восстановления зависит от включённой защиты системы. На некоторых конфигурациях Windows может быть ограничение на частоту создания точек восстановления.
+- Выгрузка и восстановление драйверов запускают штатный `pnputil.exe` с UAC-подтверждением.
+- Категоризация устройств и сопоставление обновлений с текущими устройствами основаны на данных WMI и полях Windows Update. Если точного совпадения нет, часть старых сведений может быть показана как «Неизвестно».
+- Перед массовым применением обновлений рекомендуется создать резервную копию и проверить совместимость.
+
+## Данные
+
+Настройки и журнал сохраняются локально в `%LOCALAPPDATA%\DriverMaster`. Программа не отправляет телеметрию на собственный сервер.
