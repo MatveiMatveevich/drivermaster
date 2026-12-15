@@ -1,0 +1,129 @@
+<UserControl x:Class="DriverMaster.Views.DriversView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Шапка -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,16">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="Обновления драйверов" FontSize="24" FontWeight="Bold"/>
+                <TextBlock Text="{Binding SummaryText}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Повторить поиск" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RescanCommand}" Margin="0,0,10,0"/>
+                <Button Content="Выбрать все" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding SelectAllCommand}" Margin="0,0,10,0"/>
+                <Button Content="Установить выбранное" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding InstallSelectedCommand}"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Панель активной загрузки и установки -->
+        <Border Grid.Row="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource AccentPrimaryBrush}"
+                BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,14"
+                Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                    <DockPanel>
+                        <TextBlock Text="{Binding OperationTitle}" FontWeight="Bold" FontSize="14"/>
+                        <TextBlock DockPanel.Dock="Right" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}">
+                            <Run Text="Установлено: "/><Run Text="{Binding InstalledCount}" Foreground="{StaticResource SuccessBrush}"/>
+                            <Run Text=" | Ошибок: "/><Run Text="{Binding FailedCount}" Foreground="{StaticResource ErrorBrush}"/>
+                            <Run Text=" | Осталось: "/><Run Text="{Binding RemainingCount}"/>
+                        </TextBlock>
+                    </DockPanel>
+                    <TextBlock Text="{Binding OperationStage}" FontSize="12.5" Foreground="{StaticResource AccentSecondaryBrush}" Margin="0,4,0,6"/>
+                    <ProgressBar Value="{Binding OperationPercent}" Maximum="100" Height="8" Background="#17141D" Foreground="{StaticResource AccentPrimaryBrush}"/>
+                    <TextBlock Text="{Binding TransferStats}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,6,0,0"/>
+                </StackPanel>
+                <Button Grid.Column="1" Content="Отмена" Style="{StaticResource SecondaryButtonStyle}" VerticalAlignment="Center" Command="{Binding CancelOperationCommand}"/>
+            </Grid>
+        </Border>
+
+        <!-- Основная таблица и карточка деталей -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <DataGrid Grid.Column="0" ItemsSource="{Binding Updates}" SelectedItem="{Binding SelectedDriver}">
+                <DataGrid.Columns>
+                    <DataGridCheckBoxColumn Header="Выбор" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="62"/>
+                    <DataGridTextColumn Header="Устройство" Binding="{Binding DeviceName}" Width="2*" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Производитель" Binding="{Binding Manufacturer}" Width="1.2*" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Старая версия" Binding="{Binding CurrentVersion}" Width="1.1*" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Дата старой" Binding="{Binding CurrentDate}" Width="95" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Новая версия" Binding="{Binding NewVersion}" Width="1.1*" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Дата выпуска" Binding="{Binding ReleaseDate}" Width="95" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Размер" Binding="{Binding FormattedSize}" Width="85" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="1.3*" IsReadOnly="True"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <!-- Карточка подробной информации о драйвере -->
+            <Border Grid.Column="1" Width="320" Margin="14,0,0,0" Background="{StaticResource BgCardBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="18"
+                    Visibility="{Binding SelectedDriver, Converter={StaticResource NullToVis}}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <TextBlock Text="Сведения о драйвере" FontSize="16" FontWeight="Bold"/>
+                        <Button DockPanel.Dock="Right" Content="✕" Style="{StaticResource SecondaryButtonStyle}" Padding="6,2" Command="{Binding CloseDetailsCommand}"/>
+                    </DockPanel>
+
+                    <Button DockPanel.Dock="Bottom" Content="Установить этот драйвер" Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding InstallSingleCommand}" CommandParameter="{Binding SelectedDriver}" Margin="0,12,0,0"/>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel DataContext="{Binding SelectedDriver}">
+                            <TextBlock Text="Устройство" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding DeviceName}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,10"/>
+
+                            <TextBlock Text="Производитель" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding Manufacturer}" Margin="0,2,0,10"/>
+
+                            <TextBlock Text="Текущая версия и дата" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Margin="0,2,0,10"><Run Text="{Binding CurrentVersion}"/><Run Text=" ("/><Run Text="{Binding CurrentDate}"/><Run Text=")"/></TextBlock>
+
+                            <TextBlock Text="Новая версия и дата выпуска" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Foreground="{StaticResource AccentSecondaryBrush}" FontWeight="SemiBold" Margin="0,2,0,10">
+                                <Run Text="{Binding NewVersion}"/><Run Text=" ("/><Run Text="{Binding ReleaseDate}"/><Run Text=")"/>
+                            </TextBlock>
+
+                            <TextBlock Text="Размер загрузки" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding FormattedSize}" Margin="0,2,0,10"/>
+
+                            <TextBlock Text="Источник обновления" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding Source}" Foreground="{StaticResource SuccessBrush}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+
+                            <TextBlock Text="Описание" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,10"/>
+
+                            <TextBlock Text="Статус" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="{Binding Status}" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- Нижняя панель итогов -->
+        <Border Grid.Row="3" Background="{StaticResource BgSecondaryBrush}" BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,12,0,0">
+            <DockPanel>
+                <TextBlock Text="Выбрано обновлений: " Foreground="{StaticResource TextSecondaryBrush}"/>
+                <TextBlock Text="{Binding SelectedCount}" FontWeight="Bold" Margin="0,0,20,0"/>
+                <TextBlock Text="Общий объём загрузки: " Foreground="{StaticResource TextSecondaryBrush}"/>
+                <TextBlock Text="{Binding SelectedTotalSize}" FontWeight="Bold" Foreground="{StaticResource AccentSecondaryBrush}"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

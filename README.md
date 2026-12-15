@@ -1,13 +1,14 @@
 # DriverMaster (Windows 10 / 11 x64)
 
-Полноценное настольное Windows-приложение на C# (.NET 8, WPF, MVVM) для поиска, проверки, загрузки и установки драйверов через официальный Windows Update Agent API, WMI и PnPUtil.
+Полноценное десктопное приложение для поиска, проверки, загрузки и безопасной установки драйверов через официальный **Windows Update Agent API (WHQL)** и **WMI**.
 
-## Сборка через GitHub Actions
-1. Загрузите содержимое архива в репозиторий GitHub.
-2. Перейдите во вкладку **Actions** и запустите **Build DriverMaster (Windows x64)**.
-3. Скачайте артефакт **`DriverMaster-win-x64`**, содержащий автономный **`DriverMaster.exe`**.
+## Сборка локально (Windows x64)
 
-## Локальная сборка на Windows 10 / 11 (.NET 8 SDK)
 ```powershell
-dotnet publish DriverMaster/DriverMaster.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o ./publish/win-x64
+dotnet restore DriverMaster.csproj -r win-x64
+dotnet publish DriverMaster.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish_out
 ```
+
+## Автоматическая сборка через GitHub Actions
+
+При загрузке репозитория на GitHub автоматически запустится workflow `.github/workflows/build-windows.yml`, который соберёт `DriverMaster.exe` и упакует его в артефакт `DriverMaster-win-x64.zip`.

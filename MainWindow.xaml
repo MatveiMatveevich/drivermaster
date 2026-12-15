@@ -2,536 +2,295 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:DriverMaster.ViewModels"
+        xmlns:views="clr-namespace:DriverMaster.Views"
         Title="DriverMaster — Центр управления драйверами"
-        Height="790" Width="1280" MinHeight="680" MinWidth="1060"
+        Icon="Resources/Icons/app.ico"
+        Height="750" Width="1240" MinHeight="620" MinWidth="920"
         WindowStartupLocation="CenterScreen"
-        Background="#17141D">
+        Background="{StaticResource BgPrimaryBrush}"
+        Foreground="#FFFFFF"
+        FontFamily="Segoe UI Variable, Segoe UI">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="38"
+                      ResizeBorderThickness="6"
+                      CornerRadius="10"
+                      GlassFrameThickness="0"
+                      UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
     <Window.DataContext>
         <vm:MainViewModel/>
     </Window.DataContext>
 
     <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <DataTemplate DataType="{x:Type vm:ScanViewModel}">
+            <views:ScanView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DriversViewModel}">
+            <views:DriversView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DevicesViewModel}">
+            <views:DevicesView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:JournalViewModel}">
+            <views:JournalView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ToolsViewModel}">
+            <views:ToolsView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+            <views:SettingsView/>
+        </DataTemplate>
     </Window.Resources>
 
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="220"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="56"/>
-        </Grid.ColumnDefinitions>
+    <Border BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" Background="{StaticResource BgPrimaryBrush}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="38"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-        <!-- Левая боковая навигация -->
-        <Border Grid.Column="0" Background="#211B2B" BorderBrush="#30243F" BorderThickness="0,0,1,0">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Top" Margin="20,24,20,24">
-                    <TextBlock Text="DriverMaster" FontSize="22" FontWeight="Bold" Foreground="#B58AFF"/>
-                    <TextBlock Text="Система и драйверы x64" FontSize="12" Foreground="#C7BFD6" Margin="0,4,0,0"/>
-                </StackPanel>
-
-                <StackPanel DockPanel.Dock="Top">
-                    <Button Content="🔍  Сканирование" Command="{Binding NavigateCommand}" CommandParameter="Scan">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ActiveSection}" Value="Scan">
-                                        <Setter Property="Background" Value="#30243F"/>
-                                        <Setter Property="FontWeight" Value="Bold"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
-                    <Button Content="⚡  Драйверы" Command="{Binding NavigateCommand}" CommandParameter="Drivers">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ActiveSection}" Value="Drivers">
-                                        <Setter Property="Background" Value="#30243F"/>
-                                        <Setter Property="FontWeight" Value="Bold"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
-                    <Button Content="🖥️  Устройства" Command="{Binding NavigateCommand}" CommandParameter="Devices">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ActiveSection}" Value="Devices">
-                                        <Setter Property="Background" Value="#30243F"/>
-                                        <Setter Property="FontWeight" Value="Bold"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
-                    <Button Content="📜  Журнал" Command="{Binding NavigateCommand}" CommandParameter="Journal">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ActiveSection}" Value="Journal">
-                                        <Setter Property="Background" Value="#30243F"/>
-                                        <Setter Property="FontWeight" Value="Bold"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
-                    <Button Content="🛠️  Инструменты" Command="{Binding NavigateCommand}" CommandParameter="Tools">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ActiveSection}" Value="Tools">
-                                        <Setter Property="Background" Value="#30243F"/>
-                                        <Setter Property="FontWeight" Value="Bold"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
-                    <Button Content="⚙️  Настройки" Command="{Binding NavigateCommand}" CommandParameter="Settings">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource NavButtonStyle}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ActiveSection}" Value="Settings">
-                                        <Setter Property="Background" Value="#30243F"/>
-                                        <Setter Property="FontWeight" Value="Bold"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
-                </StackPanel>
-
-                <Border DockPanel.Dock="Bottom" VerticalAlignment="Bottom" Margin="14" Padding="12"
-                        Background="#30243F" CornerRadius="8">
-                    <StackPanel>
-                        <TextBlock Text="Доверенный источник" FontSize="11" Foreground="#C7BFD6"/>
-                        <TextBlock Text="Windows Update API" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                    </StackPanel>
-                </Border>
-            </DockPanel>
-        </Border>
-
-        <!-- Центральная рабочая область -->
-        <Grid Grid.Column="1" Margin="24">
-
-            <!-- 1. ГЛАВНАЯ СТРАНИЦА: СКАНИРОВАНИЕ -->
-            <Grid>
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Setter Property="Visibility" Value="Collapsed"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding ActiveSection}" Value="Scan">
-                                <Setter Property="Visibility" Value="Visible"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
-
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-
-                <StackPanel Grid.Row="0">
-                    <TextBlock Text="Проверка состояния драйверов" FontSize="24" FontWeight="Bold"/>
-                    <TextBlock Text="{Binding ScanStatusText}" FontSize="14" Foreground="#C7BFD6" Margin="0,6,0,0"/>
-                </StackPanel>
-
-                <!-- Центральная круглая кнопка ПУСК с вращающимся кольцом -->
-                <Grid Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Ellipse Width="252" Height="252" Stroke="#30243F" StrokeThickness="10"/>
-
-                    <ContentControl Width="252" Height="252">
-                        <ContentControl.Template>
-                            <ControlTemplate TargetType="ContentControl">
-                                <Ellipse x:Name="GlowRing" Width="252" Height="252" Stroke="#9B6DFF" StrokeThickness="10"
-                                         StrokeDashArray="18 8" RenderTransformOrigin="0.5,0.5">
-                                    <Ellipse.Effect>
-                                        <DropShadowEffect Color="#9B6DFF" BlurRadius="26" ShadowDepth="0" Opacity="0.85"/>
-                                    </Ellipse.Effect>
-                                    <Ellipse.RenderTransform>
-                                        <RotateTransform Angle="0"/>
-                                    </Ellipse.RenderTransform>
-                                </Ellipse>
-                                <ControlTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding IsScanning}" Value="True">
-                                        <DataTrigger.EnterActions>
-                                            <BeginStoryboard x:Name="SpinStory">
-                                                <Storyboard RepeatBehavior="Forever">
-                                                    <DoubleAnimation Storyboard.TargetName="GlowRing"
-                                                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
-                                                                     From="0" To="360" Duration="0:0:2.2"/>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </DataTrigger.EnterActions>
-                                        <DataTrigger.ExitActions>
-                                            <StopStoryboard BeginStoryboardName="SpinStory"/>
-                                        </DataTrigger.ExitActions>
-                                    </DataTrigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </ContentControl.Template>
-                    </ContentControl>
-
-                    <Button Width="196" Height="196" Command="{Binding StartScanCommand}" Cursor="Hand">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border x:Name="CircleBtn" CornerRadius="98" Background="#211B2B"
-                                        BorderBrush="#B58AFF" BorderThickness="3">
-                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                        <TextBlock Text="ПУСК" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/>
-                                        <TextBlock Text="{Binding ScanProgress, StringFormat={}{0}%}"
-                                                   FontSize="14" Foreground="#B58AFF" HorizontalAlignment="Center" Margin="0,4,0,0"
-                                                   Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}"/>
-                                    </StackPanel>
-                                </Border>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="CircleBtn" Property="Background" Value="#30243F"/>
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Button.Template>
-                    </Button>
-                </Grid>
-
-                <!-- Нижние карточки статистики -->
-                <UniformGrid Grid.Row="2" Columns="4" Margin="0,12,0,0">
-                    <Border Background="#211B2B" CornerRadius="10" Padding="16" Margin="0,0,10,0" BorderBrush="#30243F" BorderThickness="1">
-                        <StackPanel>
-                            <TextBlock Text="Найдено устройств" Foreground="#C7BFD6" FontSize="12"/>
-                            <TextBlock Text="{Binding TotalDevicesCount}" FontSize="24" FontWeight="Bold" Margin="0,6,0,0"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Background="#211B2B" CornerRadius="10" Padding="16" Margin="5,0" BorderBrush="#30243F" BorderThickness="1">
-                        <StackPanel>
-                            <TextBlock Text="Установленные драйверы" Foreground="#C7BFD6" FontSize="12"/>
-                            <TextBlock Text="{Binding UpToDateDriversCount}" FontSize="24" FontWeight="Bold" Foreground="#4ADE80" Margin="0,6,0,0"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Background="#211B2B" CornerRadius="10" Padding="16" Margin="5,0" BorderBrush="#30243F" BorderThickness="1">
-                        <StackPanel>
-                            <TextBlock Text="Доступно обновлений" Foreground="#C7BFD6" FontSize="12"/>
-                            <TextBlock Text="{Binding OutdatedDriversCount}" FontSize="24" FontWeight="Bold" Foreground="#B58AFF" Margin="0,6,0,0"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Background="#211B2B" CornerRadius="10" Padding="16" Margin="10,0,0,0" BorderBrush="#30243F" BorderThickness="1">
-                        <StackPanel>
-                            <TextBlock Text="Примерный размер загрузки" Foreground="#C7BFD6" FontSize="12"/>
-                            <TextBlock Text="{Binding TotalDownloadSizeText}" FontSize="20" FontWeight="Bold" Margin="0,8,0,0"/>
-                        </StackPanel>
-                    </Border>
-                </UniformGrid>
-            </Grid>
-
-            <!-- 2. РАЗДЕЛ ДРАЙВЕРЫ -->
-            <Grid>
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Setter Property="Visibility" Value="Collapsed"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding ActiveSection}" Value="Drivers">
-                                <Setter Property="Visibility" Value="Visible"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
-
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-
-                <DockPanel Grid.Row="0" Margin="0,0,0,16">
-                    <StackPanel DockPanel.Dock="Left">
-                        <TextBlock Text="Обновления драйверов" FontSize="24" FontWeight="Bold"/>
-                        <TextBlock Text="{Binding SelectedSummaryText}" Foreground="#C7BFD6" Margin="0,4,0,0"/>
+            <!-- Верхняя полоса в цвет интерфейса -->
+            <Border Grid.Row="0" Background="#1C1626" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                        <Image Source="Resources/Icons/logo.png" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="DriverMaster — Центр управления драйверами" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="10,0,0,0"/>
                     </StackPanel>
 
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <Button Style="{StaticResource PurpleButtonStyle}" Content="Повторный поиск" Margin="0,0,10,0"
-                                Command="{Binding StartScanCommand}"/>
-                        <Button Style="{StaticResource PurpleButtonStyle}" Content="Выбрать все" Margin="0,0,10,0"
-                                Command="{Binding SelectAllDriversCommand}"/>
-                        <Button Style="{StaticResource PurpleButtonStyle}" Content="Установить выбранное"
-                                Command="{Binding InstallSelectedDriversCommand}"/>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button Style="{StaticResource TitleBarButtonStyle}" Click="Minimize_Click" ToolTip="Свернуть">
+                            <Path Data="M 0 0 L 10 0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.3"/>
+                        </Button>
+                        <Button Style="{StaticResource TitleBarButtonStyle}" Click="Maximize_Click" ToolTip="Развернуть">
+                            <Path Data="M 0 0 L 10 0 L 10 10 L 0 10 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.3"/>
+                        </Button>
+                        <Button Style="{StaticResource TitleBarCloseButtonStyle}" Click="Close_Click" ToolTip="Закрыть">
+                            <Path Data="M 0 0 L 10 10 M 10 0 L 0 10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.3"/>
+                        </Button>
                     </StackPanel>
+                    <Grid/>
                 </DockPanel>
+            </Border>
 
-                <DataGrid Grid.Row="1" ItemsSource="{Binding DriverUpdates}" SelectedItem="{Binding InspectedDriver}">
-                    <DataGrid.Columns>
-                        <DataGridTemplateColumn Header="Выбор" Width="62">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
-                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="Устройство" Binding="{Binding DeviceName}" Width="2*"/>
-                        <DataGridTextColumn Header="Производитель" Binding="{Binding Manufacturer}" Width="1.2*"/>
-                        <DataGridTextColumn Header="Старая версия" Binding="{Binding CurrentVersion}" Width="1*"/>
-                        <DataGridTextColumn Header="Дата старой версии" Binding="{Binding CurrentDate}" Width="1.1*"/>
-                        <DataGridTextColumn Header="Новая версия" Binding="{Binding NewVersion}" Width="1.4*"/>
-                        <DataGridTextColumn Header="Дата выпуска" Binding="{Binding ReleaseDate}" Width="1*"/>
-                        <DataGridTextColumn Header="Размер" Binding="{Binding FormattedSize}" Width="0.9*"/>
-                        <DataGridTextColumn Header="Статус" Binding="{Binding Status}" Width="1.3*"/>
-                        <DataGridTemplateColumn Header="Действие" Width="115">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <Button Content="Установить" Style="{StaticResource PurpleButtonStyle}" Padding="8,4"
-                                            Command="{Binding DataContext.InstallSingleDriverCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                            CommandParameter="{Binding}"/>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
+            <!-- Основное рабочее пространство -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="220" MinWidth="185" MaxWidth="260"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="54"/>
+                </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Row="2" Margin="0,12,0,0">
-                    <Border Background="#30243F" CornerRadius="8" Padding="12" Margin="0,0,0,8"
-                            Visibility="{Binding IsInstalling, Converter={StaticResource BoolToVis}}">
-                        <StackPanel>
-                            <TextBlock Text="{Binding InstallStatusMessage}" FontWeight="SemiBold"/>
-                            <ProgressBar Height="8" Margin="0,8,0,0" Value="{Binding InstallOverallProgress}" Maximum="100"
-                                         Foreground="#9B6DFF" Background="#17141D"/>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Background="#211B2B" BorderBrush="#30243F" BorderThickness="1" CornerRadius="8" Padding="14">
-                        <StackPanel>
-                            <TextBlock Text="Карточка информации о драйвере" FontWeight="SemiBold" Foreground="#B58AFF" Margin="0,0,0,4"/>
-                            <TextBlock Text="{Binding InspectedDriver.Description, FallbackValue='Нажмите на строку драйвера в таблице, чтобы просмотреть подробные сведения об обновлении.', TargetNullValue='Нажмите на строку драйвера в таблице, чтобы просмотреть подробные сведения об обновлении.'}"
-                                       TextWrapping="Wrap" Foreground="#C7BFD6"/>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </Grid>
-
-            <!-- 3. РАЗДЕЛ УСТРОЙСТВА -->
-            <Grid>
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Setter Property="Visibility" Value="Collapsed"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding ActiveSection}" Value="Devices">
-                                <Setter Property="Visibility" Value="Visible"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
-
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-
-                <DockPanel Grid.Row="0" Margin="0,0,0,14">
-                    <TextBlock DockPanel.Dock="Left" Text="Оборудование компьютера" FontSize="24" FontWeight="Bold"/>
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <TextBox Width="240" Padding="8,6" Margin="0,0,10,0" Background="#211B2B" Foreground="#FFFFFF"
-                                 BorderBrush="#9B6DFF" ToolTip="Поиск по названию, производителю или Hardware ID"
-                                 Text="{Binding DeviceSearchQuery, UpdateSourceTrigger=PropertyChanged}"/>
-                        <ComboBox Width="210" ItemsSource="{Binding DeviceCategories}"
-                                  SelectedItem="{Binding SelectedDeviceCategory}"/>
-                    </StackPanel>
-                </DockPanel>
-
-                <DataGrid Grid.Row="1" ItemsSource="{Binding FilteredDevices}" SelectedItem="{Binding InspectedDevice}">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Категория" Binding="{Binding Category}" Width="1.2*"/>
-                        <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="2*"/>
-                        <DataGridTextColumn Header="Производитель" Binding="{Binding Manufacturer}" Width="1.2*"/>
-                        <DataGridTextColumn Header="Версия драйвера" Binding="{Binding DriverVersion}" Width="1.1*"/>
-                        <DataGridTextColumn Header="Дата драйвера" Binding="{Binding DriverDate}" Width="1*"/>
-                        <DataGridTextColumn Header="Состояние" Binding="{Binding Status}" Width="1.2*"/>
-                        <DataGridTextColumn Header="Код / Hardware ID" Binding="{Binding HardwareId}" Width="1.6*"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-
-                <Border Grid.Row="2" Margin="0,12,0,0" Background="#211B2B" BorderBrush="#30243F" BorderThickness="1" CornerRadius="8" Padding="12">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Код устройства: " Foreground="#B58AFF" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding InspectedDevice.DeviceId, FallbackValue='Выберите устройство в таблице выше', TargetNullValue='Выберите устройство в таблице выше'}"
-                                   Foreground="#C7BFD6"/>
-                    </StackPanel>
-                </Border>
-            </Grid>
-
-            <!-- 4. РАЗДЕЛ ЖУРНАЛ -->
-            <Grid>
-                <Grid.Style>
-                    <Style TargetType="Grid">
-                        <Setter Property="Visibility" Value="Collapsed"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding ActiveSection}" Value="Journal">
-                                <Setter Property="Visibility" Value="Visible"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </Grid.Style>
-
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-
-                <DockPanel Grid.Row="0" Margin="0,0,0,14">
-                    <TextBlock DockPanel.Dock="Left" Text="Журнал операций" FontSize="24" FontWeight="Bold"/>
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <ComboBox Width="220" SelectedValuePath="Content" SelectedValue="{Binding JournalFilter}">
-                            <ComboBoxItem Content="Все"/>
-                            <ComboBoxItem Content="Успешно"/>
-                            <ComboBoxItem Content="Ошибка"/>
-                            <ComboBoxItem Content="Требуется перезагрузка"/>
-                        </ComboBox>
-                    </StackPanel>
-                </DockPanel>
-
-                <DataGrid Grid.Row="1" ItemsSource="{Binding FilteredJournalEntries}">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Дата операции" Binding="{Binding Timestamp, StringFormat=dd.MM.yyyy HH:mm}" Width="1.1*"/>
-                        <DataGridTextColumn Header="Название драйвера" Binding="{Binding DriverName}" Width="2*"/>
-                        <DataGridTextColumn Header="Старая версия" Binding="{Binding OldVersion}" Width="1*"/>
-                        <DataGridTextColumn Header="Новая версия" Binding="{Binding NewVersion}" Width="1.2*"/>
-                        <DataGridTextColumn Header="Результат" Binding="{Binding Result}" Width="1.2*"/>
-                        <DataGridTextColumn Header="Причина ошибки" Binding="{Binding ErrorReason}" Width="1.5*"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </Grid>
-
-            <!-- 5. РАЗДЕЛ ИНСТРУМЕНТЫ -->
-            <StackPanel>
-                <StackPanel.Style>
-                    <Style TargetType="StackPanel">
-                        <Setter Property="Visibility" Value="Collapsed"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding ActiveSection}" Value="Tools">
-                                <Setter Property="Visibility" Value="Visible"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </StackPanel.Style>
-
-                <TextBlock Text="Системные инструменты" FontSize="24" FontWeight="Bold" Margin="0,0,0,16"/>
-                <UniformGrid Columns="2">
-                    <Border Background="#211B2B" CornerRadius="10" Padding="18" Margin="0,0,10,10" BorderBrush="#30243F" BorderThickness="1">
-                        <StackPanel>
-                            <TextBlock Text="Точка восстановления Windows" FontSize="17" FontWeight="SemiBold"/>
-                            <TextBlock Text="Создать контрольную точку системы перед обновлением драйверов." Foreground="#C7BFD6" Margin="0,6,0,14"/>
-                            <Button Style="{StaticResource PurpleButtonStyle}" Content="Создать точку восстановления" HorizontalAlignment="Left"
-                                    Command="{Binding CreateRestorePointToolCommand}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Background="#211B2B" CornerRadius="10" Padding="18" Margin="10,0,0,10" BorderBrush="#30243F" BorderThickness="1">
-                        <StackPanel>
-                            <TextBlock Text="Резервная копия драйверов" FontSize="17" FontWeight="SemiBold"/>
-                            <TextBlock Text="Экспорт всех сторонних INF-драйверов системы через pnputil." Foreground="#C7BFD6" Margin="0,6,0,14"/>
-                            <Button Style="{StaticResource PurpleButtonStyle}" Content="Создать резервную копию" HorizontalAlignment="Left"
-                                    Command="{Binding BackupDriversToolCommand}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Background="#211B2B" CornerRadius="10" Padding="18" Margin="0,10,10,10" BorderBrush="#30243F" BorderThickness="1">
-                        <StackPanel>
-                            <TextBlock Text="Восстановление из резервной копии" FontSize="17" FontWeight="SemiBold"/>
-                            <TextBlock Text="Установить ранее сохранённые драйверы из папки бэкапа." Foreground="#C7BFD6" Margin="0,6,0,14"/>
-                            <Button Style="{StaticResource PurpleButtonStyle}" Content="Восстановить драйверы" HorizontalAlignment="Left"
-                                    Command="{Binding RestoreDriversToolCommand}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Background="#211B2B" CornerRadius="10" Padding="18" Margin="10,10,0,10" BorderBrush="#30243F" BorderThickness="1">
-                        <StackPanel>
-                            <TextBlock Text="Экспорт списка драйверов" FontSize="17" FontWeight="SemiBold"/>
-                            <TextBlock Text="Сохранить полный отчёт об устройствах и версиях в CSV-файл." Foreground="#C7BFD6" Margin="0,6,0,14"/>
-                            <Button Style="{StaticResource PurpleButtonStyle}" Content="Экспортировать CSV" HorizontalAlignment="Left"
-                                    Command="{Binding ExportDriverListToolCommand}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Background="#211B2B" CornerRadius="10" Padding="18" Margin="0,10,10,0" BorderBrush="#30243F" BorderThickness="1">
-                        <StackPanel>
-                            <TextBlock Text="Информация о системе и версии Windows" FontSize="17" FontWeight="SemiBold"/>
-                            <TextBlock Text="Просмотр параметров процессора, ОЗУ и точной сборки Windows." Foreground="#C7BFD6" Margin="0,6,0,14"/>
+                <!-- Левая панель навигации -->
+                <Border Grid.Column="0" Background="{StaticResource BgSecondaryBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,1,0">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Margin="16,20,16,20">
                             <StackPanel Orientation="Horizontal">
-                                <Button Style="{StaticResource PurpleButtonStyle}" Content="Сведения о системе" Margin="0,0,10,0"
-                                        Command="{Binding ShowSystemInfoToolCommand}"/>
-                                <Button Style="{StaticResource PurpleButtonStyle}" Content="Версия Windows"
-                                        Command="{Binding CheckWindowsVersionToolCommand}"/>
+                                <Image Source="Resources/Icons/logo.png" Width="40" Height="40" RenderOptions.BitmapScalingMode="HighQuality">
+                                    <Image.Effect>
+                                        <DropShadowEffect Color="#9B6DFF" BlurRadius="14" ShadowDepth="0" Opacity="0.6"/>
+                                    </Image.Effect>
+                                </Image>
+                                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="DriverMaster" FontSize="18" FontWeight="Bold"/>
+                                    <TextBlock Text="Windows x64" FontSize="11.5" Foreground="{StaticResource AccentSecondaryBrush}"/>
+                                </StackPanel>
                             </StackPanel>
                         </StackPanel>
-                    </Border>
-                    <Border Background="#211B2B" CornerRadius="10" Padding="18" Margin="10,10,0,0" BorderBrush="#30243F" BorderThickness="1">
-                        <StackPanel>
-                            <TextBlock Text="Диспетчер оборудования" FontSize="17" FontWeight="SemiBold"/>
-                            <TextBlock Text="Перейти к полному списку устройств и идентификаторов Hardware ID." Foreground="#C7BFD6" Margin="0,6,0,14"/>
-                            <Button Style="{StaticResource PurpleButtonStyle}" Content="Открыть список оборудования" HorizontalAlignment="Left"
-                                    Command="{Binding NavigateCommand}" CommandParameter="Devices"/>
+
+                        <StackPanel DockPanel.Dock="Top">
+                            <RadioButton Style="{StaticResource NavRadioStyle}"
+                                         IsChecked="{Binding ActiveSection, Converter={StaticResource StrEquals}, ConverterParameter=Scan, Mode=OneWay}"
+                                         Command="{Binding NavigateCommand}" CommandParameter="Scan">
+                                <StackPanel Orientation="Horizontal">
+                                    <Viewbox Width="18" Height="18" Margin="0,0,12,0">
+                                        <Path Fill="{StaticResource AccentSecondaryBrush}"
+                                              Data="M12,2A10,10,0,1,0,22,12,10.011,10.011,0,0,0,12,2Zm0,18a8,8,0,1,1,8-8A8.009,8.009,0,0,1,12,20Zm0-14a6,6,0,0,0-6,6,1,1,0,0,0,2,0,4,4,0,0,1,4-4,1,1,0,0,0,0-2Zm0,4a2,2,0,1,0,2,2A2,2,0,0,0,12,10Z"/>
+                                    </Viewbox>
+                                    <TextBlock Text="Сканирование" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+
+                            <RadioButton Style="{StaticResource NavRadioStyle}"
+                                         IsChecked="{Binding ActiveSection, Converter={StaticResource StrEquals}, ConverterParameter=Drivers, Mode=OneWay}"
+                                         Command="{Binding NavigateCommand}" CommandParameter="Drivers">
+                                <StackPanel Orientation="Horizontal">
+                                    <Viewbox Width="18" Height="18" Margin="0,0,12,0">
+                                        <Path Fill="{StaticResource AccentSecondaryBrush}"
+                                              Data="M19,11H13V3a1,1,0,0,0-2,0v8H5a1,1,0,0,0-.707,1.707l7,7a1,1,0,0,0,1.414,0l7-7A1,1,0,0,0,19,11ZM12,17.586,7.414,13H16.586Z"/>
+                                    </Viewbox>
+                                    <TextBlock Text="Драйверы" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+
+                            <RadioButton Style="{StaticResource NavRadioStyle}"
+                                         IsChecked="{Binding ActiveSection, Converter={StaticResource StrEquals}, ConverterParameter=Devices, Mode=OneWay}"
+                                         Command="{Binding NavigateCommand}" CommandParameter="Devices">
+                                <StackPanel Orientation="Horizontal">
+                                    <Viewbox Width="18" Height="18" Margin="0,0,12,0">
+                                        <Path Fill="{StaticResource AccentSecondaryBrush}"
+                                              Data="M21,9H19V7a3,3,0,0,0-3-3H14V2a1,1,0,0,0-2,0V4H10V2A1,1,0,0,0,8,2V4H6A3,3,0,0,0,3,7V9H1a1,1,0,0,0,0,2H3v2H1a1,1,0,0,0,0,2H3v2a3,3,0,0,0,3,3H8v2a1,1,0,0,0,2,0V20h2v2a1,1,0,0,0,2,0V20h2a3,3,0,0,0,3-3V15h2a1,1,0,0,0,0-2H19V11h2a1,1,0,0,0,0-2ZM17,17a1,1,0,0,1-1,1H6a1,1,0,0,1-1-1V7A1,1,0,0,1,6,6H16a1,1,0,0,1,1,1ZM8,16h8V8H8Zm2-6h4v4H10Z"/>
+                                    </Viewbox>
+                                    <TextBlock Text="Устройства" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+
+                            <RadioButton Style="{StaticResource NavRadioStyle}"
+                                         IsChecked="{Binding ActiveSection, Converter={StaticResource StrEquals}, ConverterParameter=Journal, Mode=OneWay}"
+                                         Command="{Binding NavigateCommand}" CommandParameter="Journal">
+                                <StackPanel Orientation="Horizontal">
+                                    <Viewbox Width="18" Height="18" Margin="0,0,12,0">
+                                        <Path Fill="{StaticResource AccentSecondaryBrush}"
+                                              Data="M12,2A10,10,0,0,0,3.46,7.17L2.71,6.41A1,1,0,0,0,1,7.12V11a1,1,0,0,0,1,1H5.88a1,1,0,0,0,.71-1.71L5.06,8.76A8,8,0,1,1,4,12a1,1,0,0,0-2,0A10,10,0,1,0,12,2Zm1,5a1,1,0,0,0-2,0v5a1,1,0,0,0,.29.71l3,3a1,1,0,0,0,1.42-1.42L13,11.59Z"/>
+                                    </Viewbox>
+                                    <TextBlock Text="Журнал" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+
+                            <RadioButton Style="{StaticResource NavRadioStyle}"
+                                         IsChecked="{Binding ActiveSection, Converter={StaticResource StrEquals}, ConverterParameter=Tools, Mode=OneWay}"
+                                         Command="{Binding NavigateCommand}" CommandParameter="Tools">
+                                <StackPanel Orientation="Horizontal">
+                                    <Viewbox Width="18" Height="18" Margin="0,0,12,0">
+                                        <Path Fill="{StaticResource AccentSecondaryBrush}"
+                                              Data="M21.71,16.29l-5.4-5.4a6.5,6.5,0,0,0-8.18-8.18,1,1,0,0,0-.38,1.66L10.38,7,9,8.38,6.37,5.75a1,1,0,0,0-1.66.38,6.5,6.5,0,0,0,8.18,8.18l5.4,5.4a2.41,2.41,0,0,0,3.42-3.42ZM19.59,18.3a.42.42,0,0,1-.59,0l-5.76-5.76a1,1,0,0,0-1.08-.22,4.5,4.5,0,0,1-5.89-4L8.29,10.5a1,1,0,0,0,1.42,0l2.79-2.79a1,1,0,0,0,0-1.42L10.33,4.27a4.5,4.5,0,0,1,4,5.89,1,1,0,0,0,.22,1.08l5.76,5.76a.42.42,0,0,1,0,.59Z"/>
+                                    </Viewbox>
+                                    <TextBlock Text="Инструменты" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+
+                            <RadioButton Style="{StaticResource NavRadioStyle}"
+                                         IsChecked="{Binding ActiveSection, Converter={StaticResource StrEquals}, ConverterParameter=Settings, Mode=OneWay}"
+                                         Command="{Binding NavigateCommand}" CommandParameter="Settings">
+                                <StackPanel Orientation="Horizontal">
+                                    <Viewbox Width="18" Height="18" Margin="0,0,12,0">
+                                        <Path Fill="{StaticResource AccentSecondaryBrush}"
+                                              Data="M12,8a4,4,0,1,0,4,4A4,4,0,0,0,12,8Zm0,6a2,2,0,1,1,2-2A2,2,0,0,1,12,14Zm9.62-3.36-1.76-.66a7.89,7.89,0,0,0-.66-1.59l.78-1.71a1,1,0,0,0-.2-1.12L18.44,4.22a1,1,0,0,0-1.12-.2l-1.71.78a7.89,7.89,0,0,0-1.59-.66l-.66-1.76A1,1,0,0,0,12.42,1.7H11.58a1,1,0,0,0-.94.68l-.66,1.76a7.89,7.89,0,0,0-1.59.66L6.68,4a1,1,0,0,0-1.12.2L4.22,5.56a1,1,0,0,0-.2,1.12l.78,1.71a7.89,7.89,0,0,0-.66,1.59l-1.76.66a1,1,0,0,0-.68.94v.84a1,1,0,0,0,.68.94l1.76.66a7.89,7.89,0,0,0,.66,1.59l-.78,1.71a1,1,0,0,0,.2,1.12l1.34,1.34a1,1,0,0,0,1.12.2l1.71-.78a7.89,7.89,0,0,0,1.59.66l.66,1.76a1,1,0,0,0,.94.68h.84a1,1,0,0,0,.94-.68l.66-1.76a7.89,7.89,0,0,0,1.59-.66l1.71.78a1,1,0,0,0,1.12-.2l1.34-1.34a1,1,0,0,0,.2-1.12l-.78-1.71a7.89,7.89,0,0,0,.66-1.59l1.76-.66a1,1,0,0,0,.68-.94v-.84A1,1,0,0,0,21.62,10.64Z"/>
+                                    </Viewbox>
+                                    <TextBlock Text="Настройки" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
                         </StackPanel>
-                    </Border>
-                </UniformGrid>
-            </StackPanel>
 
-            <!-- 6. РАЗДЕЛ НАСТРОЙКИ -->
-            <StackPanel>
-                <StackPanel.Style>
-                    <Style TargetType="StackPanel">
-                        <Setter Property="Visibility" Value="Collapsed"/>
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding ActiveSection}" Value="Settings">
-                                <Setter Property="Visibility" Value="Visible"/>
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </StackPanel.Style>
+                        <Border DockPanel.Dock="Bottom" Margin="12" Padding="10" CornerRadius="10" Background="#1A1523" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Top">
+                                    <Path Fill="{StaticResource SuccessBrush}"
+                                          Data="M12,1,3,5v6c0,5.55,3.84,10.74,9,12,5.16-1.26,9-6.45,9-12V5Zm-1,14.41L6.79,11.21,8.21,9.79,11,12.59l4.79-4.8,1.42,1.42Z"/>
+                                </Viewbox>
+                                <StackPanel>
+                                    <TextBlock Text="Windows Update WHQL" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource SuccessBrush}"/>
+                                    <TextBlock Text="Проверенные подписи" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Grid/>
+                    </DockPanel>
+                </Border>
 
-                <TextBlock Text="Настройки DriverMaster" FontSize="24" FontWeight="Bold" Margin="0,0,0,16"/>
-                <Border Background="#211B2B" CornerRadius="10" Padding="20" BorderBrush="#30243F" BorderThickness="1">
-                    <StackPanel>
-                        <CheckBox Content="Автоматический запуск программы вместе с Windows" Foreground="#FFFFFF" Margin="0,6"
-                                  IsChecked="{Binding Settings.AutoStart}"/>
-                        <CheckBox Content="Проверять обновления драйверов при запуске программы" Foreground="#FFFFFF" Margin="0,6"
-                                  IsChecked="{Binding Settings.CheckUpdatesOnStart}"/>
-                        <CheckBox Content="Автоматически создавать точку восстановления Windows перед установкой" Foreground="#FFFFFF" Margin="0,6"
-                                  IsChecked="{Binding Settings.CreateRestorePointBeforeInstall}"/>
-                        <CheckBox Content="Включить плавные анимации интерфейса" Foreground="#FFFFFF" Margin="0,6"
-                                  IsChecked="{Binding Settings.EnableAnimations}"/>
-                        <CheckBox Content="Показывать уведомления о завершении операций" Foreground="#FFFFFF" Margin="0,6"
-                                  IsChecked="{Binding Settings.EnableNotifications}"/>
+                <!-- Центральная рабочая область с плавным переходом при смене раздела -->
+                <Grid Grid.Column="1" Margin="20">
+                    <ContentControl x:Name="ViewHost" Content="{Binding CurrentView}" RenderTransformOrigin="0.5,0.5">
+                        <ContentControl.RenderTransform>
+                            <TranslateTransform x:Name="ViewTranslate" Y="0"/>
+                        </ContentControl.RenderTransform>
+                    </ContentControl>
+                </Grid>
 
-                        <TextBlock Text="Папка для резервных копий драйверов:" Foreground="#C7BFD6" Margin="0,14,0,4"/>
-                        <TextBox Text="{Binding Settings.BackupFolder}" Background="#17141D" Foreground="#FFFFFF" Padding="8,6" BorderBrush="#30243F"/>
+                <!-- Правая панель категорий -->
+                <Border Grid.Column="2" Background="{StaticResource BgSecondaryBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1,0,0,0">
+                    <StackPanel VerticalAlignment="Center">
+                        <Button ToolTip="Видеокарты" Style="{StaticResource SecondaryButtonStyle}" Padding="0" Width="36" Height="36" Margin="0,5"
+                                Command="{Binding NavigateCategoryCommand}" CommandParameter="Видеокарты">
+                            <Viewbox Width="17" Height="17">
+                                <Path Fill="#B58AFF" Data="M17.5,6h-11A5.5,5.5,0,0,0,1,11.5v3A3.5,3.5,0,0,0,4.5,18a3.46,3.46,0,0,0,2.78-1.38L8.5,15h7l1.22,1.62A3.46,3.46,0,0,0,19.5,18,3.5,3.5,0,0,0,23,14.5v-3A5.5,5.5,0,0,0,17.5,6ZM9,12H7v2H5V12H3V10H5V8H7v2H9Zm6.5,1A1.5,1.5,0,1,1,17,11.5,1.5,1.5,0,0,1,15.5,13Zm3-3A1.5,1.5,0,1,1,20,8.5,1.5,1.5,0,0,1,18.5,10Z"/>
+                            </Viewbox>
+                        </Button>
 
-                        <TextBlock Text="Папка для временных загрузок:" Foreground="#C7BFD6" Margin="0,12,0,4"/>
-                        <TextBox Text="{Binding Settings.TempDownloadFolder}" Background="#17141D" Foreground="#FFFFFF" Padding="8,6" BorderBrush="#30243F"/>
+                        <Button ToolTip="Процессоры" Style="{StaticResource SecondaryButtonStyle}" Padding="0" Width="36" Height="36" Margin="0,5"
+                                Command="{Binding NavigateCategoryCommand}" CommandParameter="Процессоры">
+                            <Viewbox Width="17" Height="17">
+                                <Path Fill="#B58AFF" Data="M19,9V7a3,3,0,0,0-3-3H14V2H12V4H10V2H8V4H6A3,3,0,0,0,3,7V9H1v2H3v2H1v2H3v2a3,3,0,0,0,3,3H8v2h2V20h2v2h2V20h2a3,3,0,0,0,3-3V15h2V13H19V11h2V9ZM16,16H8V8h8Z"/>
+                            </Viewbox>
+                        </Button>
 
-                        <Button Style="{StaticResource PurpleButtonStyle}" Content="Сохранить настройки" HorizontalAlignment="Left" Margin="0,18,0,0"
-                                Command="{Binding SaveSettingsCommand}"/>
+                        <Button ToolTip="Сетевые адаптеры" Style="{StaticResource SecondaryButtonStyle}" Padding="0" Width="36" Height="36" Margin="0,5"
+                                Command="{Binding NavigateCategoryCommand}" CommandParameter="Сетевые адаптеры">
+                            <Viewbox Width="17" Height="17">
+                                <Path Fill="#B58AFF" Data="M12,2A10,10,0,1,0,22,12,10,10,0,0,0,12,2Zm7.93,9H16.9a15.65,15.65,0,0,0-1.38-5A8,8,0,0,1,19.93,11ZM12,4.07A13.68,13.68,0,0,1,14.88,11H9.12A13.68,13.68,0,0,1,12,4.07ZM4.07,13H7.1a15.65,15.65,0,0,0,1.38,5A8,8,0,0,1,4.07,13ZM7.1,11H4.07A8,8,0,0,1,8.48,6,15.65,15.65,0,0,0,7.1,11ZM12,19.93A13.68,13.68,0,0,1,9.12,13h5.76A13.68,13.68,0,0,1,12,19.93ZM15.52,18a15.65,15.65,0,0,0,1.38-5h3A8,8,0,0,1,15.52,18Z"/>
+                            </Viewbox>
+                        </Button>
+
+                        <Button ToolTip="Wi-Fi-адаптеры" Style="{StaticResource SecondaryButtonStyle}" Padding="0" Width="36" Height="36" Margin="0,5"
+                                Command="{Binding NavigateCategoryCommand}" CommandParameter="Wi-Fi-адаптеры">
+                            <Viewbox Width="17" Height="17">
+                                <Path Fill="#B58AFF" Data="M12,18a2,2,0,1,0,2,2A2,2,0,0,0,12,18Zm0-5a7,7,0,0,0-5,2.07,1,1,0,0,0,1.42,1.42,5,5,0,0,1,7.16,0,1,1,0,0,0,1.42-1.42A7,7,0,0,0,12,13Zm0-5A12,12,0,0,0,3.51,11.5a1,1,0,0,0,1.42,1.42,10,10,0,0,1,14.14,0,1,1,0,0,0,1.42-1.42A12,12,0,0,0,12,8Z"/>
+                            </Viewbox>
+                        </Button>
+
+                        <Button ToolTip="Звуковые устройства" Style="{StaticResource SecondaryButtonStyle}" Padding="0" Width="36" Height="36" Margin="0,5"
+                                Command="{Binding NavigateCategoryCommand}" CommandParameter="Звуковые устройства">
+                            <Viewbox Width="17" Height="17">
+                                <Path Fill="#B58AFF" Data="M11,4.24,6.41,8H3A2,2,0,0,0,1,10v4a2,2,0,0,0,2,2H6.41L11,19.76A1,1,0,0,0,12.64,19V5A1,1,0,0,0,11,4.24ZM16.5,12A4.5,4.5,0,0,0,14,8v8A4.47,4.47,0,0,0,16.5,12ZM14,3.23V5.29a7,7,0,0,1,0,13.42v2.06A9,9,0,0,0,14,3.23Z"/>
+                            </Viewbox>
+                        </Button>
+
+                        <Button ToolTip="Контроллеры USB" Style="{StaticResource SecondaryButtonStyle}" Padding="0" Width="36" Height="36" Margin="0,5"
+                                Command="{Binding NavigateCategoryCommand}" CommandParameter="Контроллеры USB">
+                            <Viewbox Width="17" Height="17">
+                                <Path Fill="#B58AFF" Data="M16,7V3a1,1,0,0,0-2,0V7H10V3A1,1,0,0,0,8,3V7H7A2,2,0,0,0,5,9v4a7,7,0,0,0,6,6.92V22h2V19.92A7,7,0,0,0,19,13V9a2,2,0,0,0-2-2Z"/>
+                            </Viewbox>
+                        </Button>
+
+                        <Button ToolTip="Накопители" Style="{StaticResource SecondaryButtonStyle}" Padding="0" Width="36" Height="36" Margin="0,5"
+                                Command="{Binding NavigateCategoryCommand}" CommandParameter="Накопители">
+                            <Viewbox Width="17" Height="17">
+                                <Path Fill="#B58AFF" Data="M19,3H5A3,3,0,0,0,2,6V18a3,3,0,0,0,3,3H19a3,3,0,0,0,3-3V6A3,3,0,0,0,19,3ZM5,19a1,1,0,0,1-1-1V14H20v4a1,1,0,0,1-1,1Zm12-3.5A1.5,1.5,0,1,1,15.5,14,1.5,1.5,0,0,1,17,15.5Z"/>
+                            </Viewbox>
+                        </Button>
                     </StackPanel>
                 </Border>
-            </StackPanel>
-        </Grid>
+            </Grid>
 
-        <!-- Правая компактная панель категорий оборудования -->
-        <Border Grid.Column="2" Background="#211B2B" BorderBrush="#30243F" BorderThickness="1,0,0,0">
-            <StackPanel VerticalAlignment="Center">
-                <Button Style="{StaticResource NavButtonStyle}" Padding="0" Height="42" Margin="6,4" HorizontalContentAlignment="Center"
-                        ToolTip="Видеокарты" Content="🎮" Command="{Binding FilterDevicesByCategoryCommand}" CommandParameter="Видеокарты"/>
-                <Button Style="{StaticResource NavButtonStyle}" Padding="0" Height="42" Margin="6,4" HorizontalContentAlignment="Center"
-                        ToolTip="Процессоры" Content="🧠" Command="{Binding FilterDevicesByCategoryCommand}" CommandParameter="Процессоры"/>
-                <Button Style="{StaticResource NavButtonStyle}" Padding="0" Height="42" Margin="6,4" HorizontalContentAlignment="Center"
-                        ToolTip="Сетевые и Wi-Fi адаптеры" Content="🌐" Command="{Binding FilterDevicesByCategoryCommand}" CommandParameter="Сетевые адаптеры"/>
-                <Button Style="{StaticResource NavButtonStyle}" Padding="0" Height="42" Margin="6,4" HorizontalContentAlignment="Center"
-                        ToolTip="Звуковые устройства" Content="🔊" Command="{Binding FilterDevicesByCategoryCommand}" CommandParameter="Звуковые устройства"/>
-                <Button Style="{StaticResource NavButtonStyle}" Padding="0" Height="42" Margin="6,4" HorizontalContentAlignment="Center"
-                        ToolTip="Контроллеры USB" Content="🔌" Command="{Binding FilterDevicesByCategoryCommand}" CommandParameter="Контроллеры USB"/>
-                <Button Style="{StaticResource NavButtonStyle}" Padding="0" Height="42" Margin="6,4" HorizontalContentAlignment="Center"
-                        ToolTip="Накопители" Content="💾" Command="{Binding FilterDevicesByCategoryCommand}" CommandParameter="Накопители"/>
-            </StackPanel>
-        </Border>
-    </Grid>
+            <!-- Встроенное модальное окно внутри приложения -->
+            <Grid Grid.Row="1" Background="#B30E0B14" Visibility="{Binding Dialog.IsOpen, Converter={StaticResource BoolToVis}}">
+                <Border Width="440" MaxWidth="520" Margin="24" VerticalAlignment="Center" HorizontalAlignment="Center"
+                        Background="{StaticResource BgCardBrush}"
+                        BorderBrush="{StaticResource AccentPrimaryBrush}"
+                        BorderThickness="1.5" CornerRadius="16" Padding="24">
+                    <Border.Effect>
+                        <DropShadowEffect Color="#000000" BlurRadius="35" ShadowDepth="6" Opacity="0.7"/>
+                    </Border.Effect>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource BgHeaderBrush}" Margin="0,0,12,0">
+                                <Viewbox Width="20" Height="20">
+                                    <Path Fill="{StaticResource AccentSecondaryBrush}"
+                                          Data="M12,2A10,10,0,1,0,22,12,10,10,0,0,0,12,2Zm1,15H11V11h2Zm0-8H11V7h2Z"/>
+                                </Viewbox>
+                            </Border>
+                            <TextBlock Text="{Binding Dialog.Title}" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding Dialog.Message}" FontSize="13.5" LineHeight="20"
+                                   Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,0,0,22"/>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Отмена" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,0"
+                                    Visibility="{Binding Dialog.IsConfirmation, Converter={StaticResource BoolToVis}}"
+                                    Command="{Binding Dialog.CancelCommand}"/>
+                            <Button Content="Подтвердить" Style="{StaticResource PrimaryButtonStyle}" MinWidth="110"
+                                    Visibility="{Binding Dialog.IsConfirmation, Converter={StaticResource BoolToVis}}"
+                                    Command="{Binding Dialog.ConfirmCommand}"/>
+                            <Button Content="Понятно" Style="{StaticResource PrimaryButtonStyle}" MinWidth="110"
+                                    Visibility="{Binding Dialog.IsConfirmation, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}"
+                                    Command="{Binding Dialog.ConfirmCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
 </Window>

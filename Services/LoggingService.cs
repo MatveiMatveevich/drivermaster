@@ -1,53 +1,35 @@
-using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using DriverMaster.Models;
 
 namespace DriverMaster.Services;
 
-public static class LoggingService
+public class LoggingService
 {
-    private static readonly string BaseDir = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DriverMaster");
-    private static readonly string JournalPath = Path.Combine(BaseDir, "journal.json");
-    private static readonly string SettingsPath = Path.Combine(BaseDir, "settings.json");
+    private readonly string _logPath;
 
-    public static List<JournalEntry> LoadJournal()
+    public LoggingService()
     {
+        string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DriverMaster");
+        Directory.CreateDirectory(dir);
+        _logPath = Path.Combine(dir, "journal.json");
+    }
+
+    public List<JournalEntry> LoadEntries()
+    {
+        if (!File.Exists(_logPath)) return new List<JournalEntry>();
         try
         {
-            if (!File.Exists(JournalPath)) return new();
-            return JsonSerializer.Deserialize<List<JournalEntry>>(File.ReadAllText(JournalPath)) ?? new();
+            string json = File.ReadAllText(_logPath);
+            return JsonSerializer.Deserialize<List<JournalEntry>>(json) ?? new List<JournalEntry>();
         }
-        catch
-        {
-            return new();
-        }
+        catch { return new List<JournalEntry>(); }
     }
 
-    public static void SaveJournal(IEnumerable<JournalEntry> entries)
+    public void AddEntry(JournalEntry entry)
     {
-        Directory.CreateDirectory(BaseDir);
-        File.WriteAllText(JournalPath, JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true }));
-    }
-
-    public static AppSettings LoadSettings()
-    {
-        try
-        {
-            if (!File.Exists(SettingsPath)) return new();
-            return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(SettingsPath)) ?? new();
-        }
-        catch
-        {
-            return new();
-        }
-    }
-
-    public static void SaveSettings(AppSettings settings)
-    {
-        Directory.CreateDirectory(BaseDir);
-        File.WriteAllText(SettingsPath, JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true }));
+        var list = LoadEntries();
+        list.Insert(0, entry);
+        File.WriteAllText(_logPath, JsonSerializer.Serialize(list, new JsonSerializerOptions { WriteIndented = true }));
     }
 }

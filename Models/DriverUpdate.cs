@@ -1,13 +1,26 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+using DriverMaster.Helpers;
 
 namespace DriverMaster.Models;
 
-public partial class DriverUpdate : ObservableObject
+public class DriverUpdate : ObservableObject
 {
-    [ObservableProperty] private bool _isSelected = true;
-    [ObservableProperty] private string _status = "Доступно обновление";
-    [ObservableProperty] private double _progress;
+    private bool _isSelected = true;
+    private string _status = "Доступно обновление";
+    private int _progress;
 
+    public event Action? SelectionChanged;
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (SetProperty(ref _isSelected, value))
+                SelectionChanged?.Invoke();
+        }
+    }
+
+    public string Title { get; set; } = "Неизвестно";
     public string DeviceName { get; set; } = "Неизвестно";
     public string Manufacturer { get; set; } = "Неизвестно";
     public string CurrentVersion { get; set; } = "Неизвестно";
@@ -15,16 +28,23 @@ public partial class DriverUpdate : ObservableObject
     public string NewVersion { get; set; } = "Неизвестно";
     public string ReleaseDate { get; set; } = "Неизвестно";
     public long SizeBytes { get; set; }
-    public string FormattedSize => FormatSize(SizeBytes);
-    public string Source { get; set; } = "Windows Update (Центр обновления Windows)";
-    public string Description { get; set; } = "Официальное обновление драйвера из каталога Microsoft Windows Update.";
-    public string UpdateId { get; set; } = "";
-    public string HardwareId { get; set; } = "Неизвестно";
+    public string FormattedSize => SizeFormatter.FormatBytes(SizeBytes);
+    public string Description { get; set; } = "Официальный пакет драйвера из каталога Windows Update.";
+    public string Source { get; set; } = "Windows Update (Доверенный источник)";
+    public string HardwareId { get; set; } = "";
+    public bool RequiresReboot { get; set; }
 
-    public static string FormatSize(long bytes)
+    public string Status
     {
-        if (bytes <= 0) return "Неизвестно";
-        double mb = bytes / (1024.0 * 1024.0);
-        return mb < 1024 ? $"{mb:F1} МБ" : $"{mb / 1024.0:F2} ГБ";
+        get => _status;
+        set => SetProperty(ref _status, value);
     }
+
+    public int Progress
+    {
+        get => _progress;
+        set => SetProperty(ref _progress, value);
+    }
+
+    internal object? NativeUpdate { get; set; }
 }
