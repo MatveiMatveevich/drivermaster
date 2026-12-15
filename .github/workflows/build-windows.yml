@@ -20,15 +20,27 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Locate DriverMaster.csproj
+        id: find_proj
+        shell: pwsh
+        run: |
+          $proj = Get-ChildItem -Recurse -Filter "DriverMaster.csproj" | Select-Object -First 1
+          if (-not $proj) {
+            Write-Error "Файл DriverMaster.csproj не найден в репозитории! Проверьте, что загрузили исходный код."
+            exit 1
+          }
+          Write-Host "Найден проект: $($proj.FullName)"
+          echo "CSPROJ_PATH=$($proj.FullName)" >> $env:GITHUB_OUTPUT
+
       - name: Restore dependencies
-        run: dotnet restore DriverMaster/DriverMaster.csproj
+        run: dotnet restore "${{ steps.find_proj.outputs.CSPROJ_PATH }}"
 
       - name: Build Release
-        run: dotnet build DriverMaster/DriverMaster.csproj --configuration Release --no-restore
+        run: dotnet build "${{ steps.find_proj.outputs.CSPROJ_PATH }}" --configuration Release --no-restore
 
       - name: Publish Single-File Self-Contained x64
         run: >
-          dotnet publish DriverMaster/DriverMaster.csproj
+          dotnet publish "${{ steps.find_proj.outputs.CSPROJ_PATH }}"
           --configuration Release
           --runtime win-x64
           --self-contained true
