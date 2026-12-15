@@ -1,214 +1,158 @@
-using System.Diagnostics;
-using System.Runtime.InteropServices;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using DriverMaster.Models;
 
 namespace DriverMaster.Services;
 
 public class WindowsUpdateService
 {
-    private readonly SemaphoreSlim _installLock = new(1, 1);
+    private dynamic? _session;
+    private dynamic? _lastSearchResult;
 
-    public async Task<List<DriverUpdate>> SearchDriverUpdatesAsync(
+    public Task<List<DriverUpdate>> SearchDriverUpdatesAsync(
         List<DeviceInfo> installedDevices,
-        IProgress<string>? statusProgress = null)
+        IProgress<(string status, int percent)> progress) => Task.Run(() =>
     {
-        return await Task.Run(() =>
+        var results = new List<DriverUpdate>();
+        try
         {
-            var results = new List<DriverUpdate>();
-            statusProgress?.Report("Подключение к Windows Update Agent...");
-
+            progress.Report(("Инициализация службы Windows Update Agent...", 15));
             Type? sessionType = Type.GetTypeFromProgID("Microsoft.Update.Session");
             if (sessionType == null)
-                throw new PlatformNotSupportedException("Служба Microsoft.Update.Session недоступна в системе.");
+            {
+                progress.Report(("Служба Windows Update Agent недоступна в системе.", 100));
+                return results;
+            }
 
-            dynamic session = Activator.CreateInstance(sessionType)!;
-            dynamic searcher = session.CreateUpdateSearcher();
+            _session = Activator.CreateInstance(sessionType);
+            if (_session == null)
+            {
+                progress.Report(("Не удалось создать сессию Windows Update.", 100));
+                return results;
+            }
 
-            statusProgress?.Report("Поиск подписанных драйверов в каталоге Microsoft...");
-            dynamic searchResult = searcher.Search("IsInstalled=0 and Type='Driver'");
-            dynamic updates = searchResult.Updates;
+            dynamic searcher = _session.CreateUpdateSearcher();
+
+            progress.Report(("Поиск доступных драйверов в Центре обновления Windows...", 45));
+            _lastSearchResult = searcher.Search("IsInstalled=0 and Type='Driver'");
+
+            progress.Report(("Анализ найденных пакетов и сопоставление версий...", 80));
+            dynamic updates = _lastSearchResult.Updates;
             int count = (int)updates.Count;
-
-            statusProgress?.Report($"Найдено пакетов: {count}. Формирование списка...");
 
             for (int i = 0; i < count; i++)
             {
                 dynamic update = updates.Item(i);
-                string title = SafeGetString(() => (string)update.Title, "Неизвестное обновление");
-                string hwId = SafeGetString(() => (string)update.DriverHardwareID, "");
-                string devModel = SafeGetString(() => (string)update.DriverModel, title);
-                string manufacturer = SafeGetString(() => (string)update.DriverManufacturer, "Microsoft / OEM");
-
-                string newVer = "Неизвестно";
-                try
-                {
-                    DateTime verDate = (DateTime)update.DriverVerDate;
-                    if (verDate != DateTime.MinValue)
-                        newVer = $"{verDate:yyyy.MM.dd}";
-                }
-                catch
-                {
-                    newVer = ExtractVersionFromTitle(title);
-                }
-                if (newVer == "Неизвестно")
-                    newVer = ExtractVersionFromTitle(title);
+                string updateId = SafeString(() => update.Identity.UpdateID, Guid.NewGuid().ToString());
+                string title = SafeString(() => update.Title, "Обновление драйвера");
+                string model = SafeString(() => update.DriverModel, title);
+                string manufacturer = SafeString(() => update.DriverManufacturer, "Неизвестно");
+                string hwId = SafeString(() => update.DriverHardwareID, "Неизвестно");
+                string desc = SafeString(() => update.Description, "Официальное обновление драйвера через Windows Update.");
+                long size = SafeLong(() => update.MaxDownloadSize, 0L);
 
                 string releaseDate = "Неизвестно";
                 try
                 {
-                    DateTime deployDate = (DateTime)update.LastDeploymentChangeTime;
-                    if (deployDate != DateTime.MinValue)
-                        releaseDate = deployDate.ToString("dd.MM.yyyy");
+                    DateTime dt = (DateTime)update.DriverVerDate;
+                    if (dt > DateTime.MinValue && dt.Year > 1990)
+                        releaseDate = dt.ToString("dd.MM.yyyy");
                 }
                 catch { }
 
-                var matchedDevice = installedDevices.FirstOrDefault(d =>
-                    !string.IsNullOrEmpty(hwId) &&
-                    d.HardwareId.Equals(hwId, StringComparison.OrdinalIgnoreCase));
-
-                long size = 0;
-                try { size = Convert.ToInt64(update.MaxDownloadSize); } catch { }
-                if (size <= 0)
-                {
-                    try { size = Convert.ToInt64(update.MinDownloadSize); } catch { }
-                }
-
-                string desc = SafeGetString(() => (string)update.Description, "");
-                if (string.IsNullOrWhiteSpace(desc))
-                    desc = "Официальный драйвер с цифровой подписью Microsoft WHQL.";
-
-                bool requiresReboot = true;
-                try
-                {
-                    int rebootBehavior = (int)update.InstallationBehavior.RebootBehavior;
-                    requiresReboot = rebootBehavior != 0; // 0 = irbNeverReboots
-                }
-                catch { }
+                var matched = installedDevices.FirstOrDefault(d =>
+                    !string.IsNullOrEmpty(hwId) && hwId != "Неизвестно" &&
+                    d.HardwareId.Contains(hwId, StringComparison.OrdinalIgnoreCase));
 
                 results.Add(new DriverUpdate
                 {
-                    Title = title,
-                    DeviceName = matchedDevice?.Name ?? devModel,
-                    Manufacturer = matchedDevice?.Manufacturer ?? manufacturer,
-                    CurrentVersion = matchedDevice?.DriverVersion ?? "Неизвестно",
-                    CurrentDate = matchedDevice?.DriverDate ?? "Неизвестно",
-                    NewVersion = newVer,
+                    UpdateId = updateId,
+                    DeviceName = string.IsNullOrWhiteSpace(model) ? title : model,
+                    Manufacturer = string.IsNullOrWhiteSpace(manufacturer) ? "Неизвестно" : manufacturer,
+                    CurrentVersion = matched?.DriverVersion ?? "Неизвестно",
+                    CurrentDate = matched?.DriverDate ?? "Неизвестно",
+                    NewVersion = title,
                     ReleaseDate = releaseDate,
                     SizeBytes = size,
                     Description = desc,
-                    HardwareId = hwId,
-                    RequiresReboot = requiresReboot,
-                    NativeUpdate = update
+                    HardwareId = hwId
                 });
             }
 
-            return results;
-        });
-    }
+            progress.Report(("Сканирование завершено", 100));
+        }
+        catch (Exception ex)
+        {
+            progress.Report(($"Ошибка проверки обновлений: {ex.Message}", 100));
+        }
+        return results;
+    });
 
-    public async Task<(bool success, bool rebootRequired, string error)> DownloadAndInstallSingleAsync(
-        DriverUpdate item,
-        IProgress<(string stage, int percent, long downloadedBytes, double speedMBps, TimeSpan? eta)> progress,
-        CancellationToken ct)
+    public Task<(bool success, bool rebootRequired, string error)> DownloadAndInstallSingleAsync(
+        DriverUpdate target,
+        IProgress<(string stage, double percent)> progress) => Task.Run(() =>
     {
-        if (item.NativeUpdate == null)
-            return (false, false, "Объект обновления недоступен.");
-
-        await _installLock.WaitAsync(ct);
         try
         {
-            return await Task.Run(() =>
+            if (_session == null || _lastSearchResult == null)
+                return (false, false, "Сессия поиска не активна. Нажмите «Повторный поиск».");
+
+            Type? collType = Type.GetTypeFromProgID("Microsoft.Update.UpdateColl");
+            if (collType == null)
+                return (false, false, "Компонент Microsoft.Update.UpdateColl недоступен.");
+
+            dynamic updatesToProcess = Activator.CreateInstance(collType)!;
+            dynamic allUpdates = _lastSearchResult.Updates;
+            int count = (int)allUpdates.Count;
+
+            for (int i = 0; i < count; i++)
             {
-                Type sessionType = Type.GetTypeFromProgID("Microsoft.Update.Session")!;
-                Type collType = Type.GetTypeFromProgID("Microsoft.Update.UpdateColl")!;
-
-                dynamic session = Activator.CreateInstance(sessionType)!;
-                dynamic collection = Activator.CreateInstance(collType)!;
-                dynamic nativeUpd = item.NativeUpdate;
-                collection.Add(nativeUpd);
-
-                bool isDownloaded = false;
-                try { isDownloaded = (bool)nativeUpd.IsDownloaded; } catch { }
-
-                if (!isDownloaded)
+                dynamic u = allUpdates.Item(i);
+                string uid = SafeString(() => u.Identity.UpdateID, "");
+                if (uid == target.UpdateId)
                 {
-                    item.Status = "Загрузка...";
-                    dynamic downloader = session.CreateUpdateDownloader();
-                    downloader.Updates = collection;
-
-                    var sw = Stopwatch.StartNew();
-                    dynamic dlJob = downloader.BeginDownload(null, null, null);
-
-                    while (!(bool)dlJob.IsCompleted)
-                    {
-                        if (ct.IsCancellationRequested)
-                        {
-                            dlJob.RequestAbort();
-                            return (false, false, "Загрузка отменена пользователем.");
-                        }
-
-                        dynamic prog = dlJob.GetProgress();
-                        int pct = (int)prog.PercentComplete;
-                        long downloaded = Convert.ToInt64(prog.TotalBytesDownloaded);
-                        double elapsedSec = Math.Max(sw.Elapsed.TotalSeconds, 0.5);
-                        double speedBps = downloaded / elapsedSec;
-                        double speedMBps = speedBps / (1024.0 * 1024.0);
-
-                        TimeSpan? eta = null;
-                        if (speedBps > 1024 && item.SizeBytes > downloaded)
-                        {
-                            double remSec = (item.SizeBytes - downloaded) / speedBps;
-                            eta = TimeSpan.FromSeconds(remSec);
-                        }
-
-                        item.Progress = pct;
-                        progress.Report(("Загрузка драйвера", pct, downloaded, speedMBps, eta));
-                        Thread.Sleep(350);
-                    }
-
-                    dynamic dlResult = downloader.EndDownload(dlJob);
-                    int dlCode = (int)dlResult.ResultCode;
-                    // 2 = orcSucceeded, 3 = orcSucceededWithErrors
-                    if (dlCode != 2 && dlCode != 3)
-                    {
-                        item.Status = "Ошибка загрузки";
-                        return (false, false, $"Ошибка загрузки (код Windows Update: {dlCode})");
-                    }
+                    updatesToProcess.Add(u);
+                    break;
                 }
+            }
 
-                item.Status = "Установка...";
-                progress.Report(("Установка в систему", 100, item.SizeBytes, 0, TimeSpan.Zero));
+            if ((int)updatesToProcess.Count == 0)
+                return (false, false, "Выбранный драйвер не найден в текущей сессии обновлений.");
 
-                dynamic installer = session.CreateUpdateInstaller();
-                installer.Updates = collection;
-                dynamic instResult = installer.Install();
+            progress.Report(("Загрузка пакета из Windows Update...", 35));
+            dynamic downloader = _session.CreateUpdateDownloader();
+            downloader.Updates = updatesToProcess;
+            dynamic dlResult = downloader.Download();
+            int dlCode = (int)dlResult.ResultCode;
 
-                int instCode = (int)instResult.ResultCode;
-                bool ok = instCode == 2 || instCode == 3;
-                bool rebootReq = false;
-                try { rebootReq = (bool)instResult.RebootRequired; } catch { }
+            // 2 = orcSucceeded, 3 = orcSucceededWithErrors
+            if (dlCode != 2 && dlCode != 3)
+                return (false, false, $"Ошибка загрузки пакета драйвера (код Windows Update: {dlCode}).");
 
-                if (ok)
-                {
-                    item.Status = rebootReq ? "Требуется перезагрузка" : "Установлено";
-                    return (true, rebootReq, "");
-                }
+            progress.Report(("Установка драйвера в систему...", 75));
+            dynamic installer = _session.CreateUpdateInstaller();
+            installer.Updates = updatesToProcess;
+            dynamic instResult = installer.Install();
+            int instCode = (int)instResult.ResultCode;
+            bool reboot = (bool)instResult.RebootRequired;
 
-                item.Status = "Ошибка установки";
-                return (false, false, $"Код результата установки Windows Update: {instCode}");
-            }, ct);
+            progress.Report(("Завершено", 100));
+            bool ok = instCode == 2 || instCode == 3;
+            return (ok, reboot, ok ? "" : $"Ошибка установки драйвера (код Windows Update: {instCode}).");
         }
-        finally
+        catch (Exception ex)
         {
-            _installLock.Release();
+            return (false, false, ex.Message);
         }
-    }
+    });
 
-    private static string SafeGetString(Func<string> getter, string fallback)
+    private static string SafeString(Func<object?> getter, string fallback)
     {
         try
         {
-            var val = getter();
+            var val = getter()?.ToString();
             return string.IsNullOrWhiteSpace(val) ? fallback : val;
         }
         catch
@@ -217,14 +161,16 @@ public class WindowsUpdateService
         }
     }
 
-    private static string ExtractVersionFromTitle(string title)
+    private static long SafeLong(Func<object?> getter, long fallback)
     {
-        var parts = title.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        foreach (var part in parts.Reverse())
+        try
         {
-            if (part.Count(c => c == '.') >= 2 && char.IsDigit(part[0]))
-                return part;
+            var val = getter();
+            return val == null ? fallback : Convert.ToInt64(val);
         }
-        return "Актуальная (WU)";
+        catch
+        {
+            return fallback;
+        }
     }
 }

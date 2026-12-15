@@ -11,7 +11,4 @@ public class DeviceInfo
     public string Status { get; set; } = "Работает нормально";
     public string DeviceId { get; set; } = "Неизвестно";
     public string HardwareId { get; set; } = "Неизвестно";
-    public string InfName { get; set; } = "Неизвестно";
-    public bool IsSigned { get; set; }
-    public string SignedText => IsSigned ? "Подписан (WHQL / Цифровая)" : "Без цифровой подписи";
 }

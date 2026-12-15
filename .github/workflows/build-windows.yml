@@ -1,4 +1,4 @@
-name: Build DriverMaster Windows x64
+name: Build DriverMaster (Windows x64)
 
 on:
   push:
@@ -20,29 +20,43 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Locate DriverMaster.csproj
+        id: find_proj
+        shell: pwsh
+        run: |
+          $proj = Get-ChildItem -Recurse -Filter "DriverMaster.csproj" | Select-Object -First 1
+          if (-not $proj) {
+            Write-Error "Файл DriverMaster.csproj не найден в репозитории!"
+            exit 1
+          }
+          Write-Host "Найден проект: $($proj.FullName)"
+          echo "CSPROJ_PATH=$($proj.FullName)" >> $env:GITHUB_OUTPUT
+
       - name: Restore dependencies
-        run: dotnet restore DriverMaster.csproj -r win-x64
+        run: dotnet restore "${{ steps.find_proj.outputs.CSPROJ_PATH }}" --runtime win-x64
 
       - name: Build Release
-        run: dotnet build DriverMaster.csproj -c Release -r win-x64 --no-restore
+        run: dotnet build "${{ steps.find_proj.outputs.CSPROJ_PATH }}" --configuration Release --runtime win-x64 --no-restore
 
-      - name: Publish Single-File Self-Contained
+      - name: Publish Single-File Self-Contained x64
         run: >
-          dotnet publish DriverMaster.csproj
-          -c Release
-          -r win-x64
+          dotnet publish "${{ steps.find_proj.outputs.CSPROJ_PATH }}"
+          --configuration Release
+          --runtime win-x64
           --self-contained true
           -p:PublishSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true
           -p:EnableCompressionInSingleFile=true
-          -o publish_out
+          -p:DebugType=None
+          -p:DebugSymbols=false
+          --output ./publish/win-x64
 
       - name: Create DriverMaster-win-x64.zip
         shell: pwsh
-        run: Compress-Archive -Path publish_out/* -DestinationPath DriverMaster-win-x64.zip -Force
+        run: Compress-Archive -Path ./publish/win-x64/* -DestinationPath ./DriverMaster-win-x64.zip -Force
 
-      - name: Upload Artifact
+      - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
           name: DriverMaster-win-x64
-          path: DriverMaster-win-x64.zip
+          path: ./DriverMaster-win-x64.zip
