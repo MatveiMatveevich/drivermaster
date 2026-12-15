@@ -1,27 +1,50 @@
-name: Build DriverMaster
+name: Build DriverMaster (Windows x64)
+
 on:
-  workflow_dispatch:
   push:
     branches: [ main, master ]
-    tags: [ "v*" ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: windows-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
-      - name: Restore
-        run: dotnet restore DriverMaster.csproj
-      - name: Build
-        run: dotnet build DriverMaster.csproj -c Release --no-restore -p:Platform=x64
-      - name: Publish
-        run: dotnet publish DriverMaster.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
-      - name: Package
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore DriverMaster/DriverMaster.csproj
+
+      - name: Build Release
+        run: dotnet build DriverMaster/DriverMaster.csproj --configuration Release --no-restore
+
+      - name: Publish Single-File Self-Contained x64
+        run: >
+          dotnet publish DriverMaster/DriverMaster.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=None
+          -p:DebugSymbols=false
+          --output ./publish/win-x64
+
+      - name: Create DriverMaster-win-x64.zip
         shell: pwsh
-        run: Compress-Archive -Path publish/* -DestinationPath DriverMaster-win-x64.zip -Force
-      - uses: actions/upload-artifact@v4
+        run: Compress-Archive -Path ./publish/win-x64/* -DestinationPath ./DriverMaster-win-x64.zip -Force
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
         with:
           name: DriverMaster-win-x64
-          path: DriverMaster-win-x64.zip
+          path: ./DriverMaster-win-x64.zip
