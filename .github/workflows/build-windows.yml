@@ -1,59 +1,27 @@
-name: Build DriverMaster (Windows x64)
-
+name: Build DriverMaster
 on:
-  push:
-    branches: [ "main", "master" ]
-    tags: [ "v*" ]
-  pull_request:
   workflow_dispatch:
-
-permissions:
-  contents: write
-
+  push:
+    branches: [ main, master ]
+    tags: [ "v*" ]
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup .NET 8
-        uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-
       - name: Restore
         run: dotnet restore DriverMaster.csproj
-
       - name: Build
-        run: dotnet build DriverMaster.csproj --configuration Release --no-restore
-
-      - name: Publish self-contained single file
-        run: >-
-          dotnet publish DriverMaster.csproj
-          --configuration Release
-          --runtime win-x64
-          --self-contained true
-          -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true
-          -p:EnableCompressionInSingleFile=true
-          -p:DebugType=None
-          -p:DebugSymbols=false
-          --output publish
-
-      - name: Package ZIP
+        run: dotnet build DriverMaster.csproj -c Release --no-restore -p:Platform=x64
+      - name: Publish
+        run: dotnet publish DriverMaster.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+      - name: Package
         shell: pwsh
-        run: Compress-Archive -Path publish\* -DestinationPath DriverMaster-win-x64.zip -Force
-
-      - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        run: Compress-Archive -Path publish/* -DestinationPath DriverMaster-win-x64.zip -Force
+      - uses: actions/upload-artifact@v4
         with:
           name: DriverMaster-win-x64
           path: DriverMaster-win-x64.zip
-          if-no-files-found: error
-
-      - name: Attach ZIP to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: DriverMaster-win-x64.zip
