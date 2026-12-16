@@ -38,8 +38,7 @@
                                                              From="0.98" To="1.03" Duration="0:0:1.8" EasingFunction="{StaticResource SmoothEase}"/>
                                             <DoubleAnimation Storyboard.TargetName="RingScale" Storyboard.TargetProperty="ScaleY"
                                                              From="0.98" To="1.03" Duration="0:0:1.8" EasingFunction="{StaticResource SmoothEase}"/>
-                                            <DoubleAnimation Storyboard.TargetName="RingGlow" Storyboard.TargetProperty="Opacity"
-                                                             From="0.55" To="0.9" Duration="0:0:1.8"/>
+
                                         </Storyboard>
                                     </BeginStoryboard>
                                 </EventTrigger>

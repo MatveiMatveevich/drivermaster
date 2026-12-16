@@ -10,40 +10,93 @@ public class DeviceService
         return await Task.Run(() =>
         {
             var devices = new List<DeviceInfo>();
-            using var searcher = new ManagementObjectSearcher(
-                "SELECT DeviceName, Manufacturer, Description, DriverVersion, DriverDate, DeviceID, HardWareID, InfName, IsSigned, DeviceClass FROM Win32_PnPSignedDriver");
+            var seenIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            int count = 0;
-            foreach (ManagementObject obj in searcher.Get())
+            using (var searcher = new ManagementObjectSearcher(
+                "SELECT DeviceName, Manufacturer, Description, DriverVersion, DriverDate, DeviceID, HardWareID, InfName, IsSigned, DeviceClass FROM Win32_PnPSignedDriver"))
             {
-                string? name = obj["DeviceName"]?.ToString();
-                if (string.IsNullOrWhiteSpace(name)) continue;
-
-                count++;
-                if (count % 8 == 0)
-                    progress?.Report(($"Проверка устройства: {name}", count));
-
-                string rawDate = obj["DriverDate"]?.ToString() ?? "";
-                string formattedDate = ParseWmiDate(rawDate);
-                string[]? hwIds = obj["HardWareID"] as string[];
-                string primaryHwId = hwIds is { Length: > 0 } ? hwIds[0] : "Неизвестно";
-                string devClass = obj["DeviceClass"]?.ToString() ?? "";
-
-                devices.Add(new DeviceInfo
+                int count = 0;
+                foreach (ManagementObject obj in searcher.Get())
                 {
-                    Name = name,
-                    Manufacturer = obj["Manufacturer"]?.ToString() ?? "Неизвестно",
-                    Model = obj["Description"]?.ToString() ?? name,
-                    Category = MapCategory(devClass, name),
-                    DriverVersion = obj["DriverVersion"]?.ToString() ?? "Неизвестно",
-                    DriverDate = formattedDate,
-                    Status = "Работает нормально",
-                    DeviceId = obj["DeviceID"]?.ToString() ?? "Неизвестно",
-                    HardwareId = primaryHwId,
-                    InfName = obj["InfName"]?.ToString() ?? "Неизвестно",
-                    IsSigned = obj["IsSigned"] is bool b && b
-                });
+                    string? name = obj["DeviceName"]?.ToString();
+                    if (string.IsNullOrWhiteSpace(name)) continue;
+
+                    count++;
+                    if (count % 8 == 0)
+                        progress?.Report(($"Проверка устройства: {name}", count));
+
+                    string rawDate = obj["DriverDate"]?.ToString() ?? "";
+                    string formattedDate = ParseWmiDate(rawDate);
+                    string[]? hwIds = obj["HardWareID"] as string[];
+                    string primaryHwId = hwIds is { Length: > 0 } ? hwIds[0] : "Неизвестно";
+                    string devClass = obj["DeviceClass"]?.ToString() ?? "";
+                    string devId = obj["DeviceID"]?.ToString() ?? "Неизвестно";
+
+                    seenIds.Add(devId);
+
+                    devices.Add(new DeviceInfo
+                    {
+                        Name = name,
+                        Manufacturer = obj["Manufacturer"]?.ToString() ?? "Неизвестно",
+                        Model = obj["Description"]?.ToString() ?? name,
+                        Category = MapCategory(devClass, name),
+                        DriverVersion = obj["DriverVersion"]?.ToString() ?? "Неизвестно",
+                        DriverDate = formattedDate,
+                        Status = "Работает нормально",
+                        DeviceId = devId,
+                        HardwareId = primaryHwId,
+                        InfName = obj["InfName"]?.ToString() ?? "Неизвестно",
+                        IsSigned = obj["IsSigned"] is bool b && b
+                    });
+                }
             }
+
+            // Дополнительно проверяем Win32_PnPEntity на устройства с ошибками / без установленного драйвера
+            try
+            {
+                using var errSearcher = new ManagementObjectSearcher(
+                    "SELECT Name, Manufacturer, Description, DeviceID, HardwareID, PNPClass, ConfigManagerErrorCode FROM Win32_PnPEntity WHERE ConfigManagerErrorCode <> 0");
+                foreach (ManagementObject obj in errSearcher.Get())
+                {
+                    string devId = obj["DeviceID"]?.ToString() ?? Guid.NewGuid().ToString();
+                    string name = obj["Name"]?.ToString() ?? obj["Description"]?.ToString() ?? "Неизвестное устройство";
+                    string[]? hwIds = obj["HardwareID"] as string[];
+                    string primaryHwId = hwIds is { Length: > 0 } ? hwIds[0] : "Неизвестно";
+                    string devClass = obj["PNPClass"]?.ToString() ?? "";
+                    int errCode = 0;
+                    try { errCode = Convert.ToInt32(obj["ConfigManagerErrorCode"]); } catch { }
+
+                    string statusText = errCode == 28
+                        ? "Драйвер не установлен (Код 28)"
+                        : $"Требуется внимание (Код ошибки {errCode})";
+
+                    var existing = devices.FirstOrDefault(d => d.DeviceId.Equals(devId, StringComparison.OrdinalIgnoreCase));
+                    if (existing != null)
+                    {
+                        existing.Status = statusText;
+                        if (existing.HardwareId == "Неизвестно" && primaryHwId != "Неизвестно")
+                            existing.HardwareId = primaryHwId;
+                    }
+                    else if (!seenIds.Contains(devId))
+                    {
+                        devices.Add(new DeviceInfo
+                        {
+                            Name = name,
+                            Manufacturer = obj["Manufacturer"]?.ToString() ?? "Неизвестно",
+                            Model = obj["Description"]?.ToString() ?? name,
+                            Category = MapCategory(devClass, name),
+                            DriverVersion = "Не установлен",
+                            DriverDate = "—",
+                            Status = statusText,
+                            DeviceId = devId,
+                            HardwareId = primaryHwId,
+                            InfName = "Не установлен",
+                            IsSigned = false
+                        });
+                    }
+                }
+            }
+            catch { }
 
             return devices.OrderBy(d => d.Category).ThenBy(d => d.Name).ToList();
         });

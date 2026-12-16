@@ -23,6 +23,7 @@ public class WindowsUpdateService
 
             dynamic session = Activator.CreateInstance(sessionType)!;
             dynamic searcher = session.CreateUpdateSearcher();
+            try { searcher.IncludePotentiallySupersededUpdates = true; } catch { }
 
             statusProgress?.Report("Поиск подписанных драйверов в каталоге Microsoft...");
             dynamic searchResult = searcher.Search("IsInstalled=0 and Type='Driver'");
