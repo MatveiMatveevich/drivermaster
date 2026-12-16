@@ -34,7 +34,7 @@
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
     </Style>
 
-    <!-- Кастомный тёмно-фиолетовый ComboBox (исправляет белый фон выпадающего списка) -->
+    <!-- Кастомный ComboBox с анимацией выпадающего меню -->
     <Style TargetType="ComboBox">
         <Setter Property="Foreground" Value="#FFFFFF"/>
         <Setter Property="Background" Value="{StaticResource BgSecondaryBrush}"/>
@@ -60,8 +60,13 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="32"/>
                                             </Grid.ColumnDefinitions>
-                                            <Path Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                  Data="M 0 0 L 4.5 4.5 L 9 0 Z" Fill="#B58AFF"/>
+                                            <Path x:Name="Arrow" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  RenderTransformOrigin="0.5,0.5"
+                                                  Data="M 0 0 L 4.5 4.5 L 9 0 Z" Fill="#B58AFF">
+                                                <Path.RenderTransform>
+                                                    <RotateTransform x:Name="ArrowRotate" Angle="0"/>
+                                                </Path.RenderTransform>
+                                            </Path>
                                         </Grid>
                                     </Border>
                                     <ControlTemplate.Triggers>
@@ -71,6 +76,22 @@
                                         </Trigger>
                                         <Trigger Property="IsChecked" Value="True">
                                             <Setter TargetName="Bg" Property="BorderBrush" Value="#9B6DFF"/>
+                                            <Trigger.EnterActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="ArrowRotate" Storyboard.TargetProperty="Angle"
+                                                                         To="180" Duration="0:0:0.18"/>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </Trigger.EnterActions>
+                                            <Trigger.ExitActions>
+                                                <BeginStoryboard>
+                                                    <Storyboard>
+                                                        <DoubleAnimation Storyboard.TargetName="ArrowRotate" Storyboard.TargetProperty="Angle"
+                                                                         To="0" Duration="0:0:0.18"/>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </Trigger.ExitActions>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -143,7 +164,7 @@
         </Setter>
     </Style>
 
-    <!-- Стиль CheckBox в цвет -->
+    <!-- Анимированный CheckBox -->
     <Style TargetType="CheckBox">
         <Setter Property="Foreground" Value="#FFFFFF"/>
         <Setter Property="FontFamily" Value="Segoe UI Variable, Segoe UI"/>
@@ -154,16 +175,39 @@
                 <ControlTemplate TargetType="CheckBox">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border x:Name="Box" Width="18" Height="18" CornerRadius="5"
-                                Background="#211B2B" BorderBrush="#9B6DFF" BorderThickness="1.5" VerticalAlignment="Center">
+                                Background="#211B2B" BorderBrush="#9B6DFF" BorderThickness="1.5" VerticalAlignment="Center"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <ScaleTransform x:Name="BoxScale" ScaleX="1" ScaleY="1"/>
+                            </Border.RenderTransform>
                             <Path x:Name="CheckMark" Data="M 3.5 9 L 7 12.5 L 14 5" Stroke="#FFFFFF" StrokeThickness="2"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Opacity="0"/>
                         </Border>
                         <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center"/>
                     </StackPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Box" Property="Background" Value="#9B6DFF"/>
-                            <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="CheckMark" Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.16"/>
+                                        <DoubleAnimation Storyboard.TargetName="BoxScale" Storyboard.TargetProperty="ScaleX"
+                                                         From="0.85" To="1.06" Duration="0:0:0.1" AutoReverse="True"/>
+                                        <DoubleAnimation Storyboard.TargetName="BoxScale" Storyboard.TargetProperty="ScaleY"
+                                                         From="0.85" To="1.06" Duration="0:0:0.1" AutoReverse="True"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="CheckMark" Storyboard.TargetProperty="Opacity"
+                                                         To="0" Duration="0:0:0.14"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Box" Property="BorderBrush" Value="#B58AFF"/>
@@ -174,7 +218,7 @@
         </Setter>
     </Style>
 
-    <!-- Кнопка навигации боковой панели -->
+    <!-- Анимированная кнопка навигации боковой панели -->
     <Style x:Key="NavRadioStyle" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
         <Setter Property="Background" Value="Transparent"/>
@@ -187,10 +231,14 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10" Padding="14,0">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10" Padding="14,0"
+                            RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="NavSlide" X="0"/>
+                        </Border.RenderTransform>
                         <Grid>
                             <Border x:Name="Indicator" Width="4" Height="22" HorizontalAlignment="Left" Margin="-14,0,0,0"
-                                    CornerRadius="2" Background="{StaticResource AccentPrimaryBrush}" Visibility="Collapsed"/>
+                                    CornerRadius="2" Background="{StaticResource AccentPrimaryBrush}" Opacity="0"/>
                             <ContentPresenter VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
@@ -198,11 +246,42 @@
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="#2A2238"/>
                             <Setter Property="Foreground" Value="#FFFFFF"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="NavSlide" Storyboard.TargetProperty="X"
+                                                         To="4" Duration="0:0:0.16" EasingFunction="{StaticResource SmoothEase}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="NavSlide" Storyboard.TargetProperty="X"
+                                                         To="0" Duration="0:0:0.16" EasingFunction="{StaticResource SmoothEase}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource BgHeaderBrush}"/>
-                            <Setter TargetName="Indicator" Property="Visibility" Value="Visible"/>
                             <Setter Property="Foreground" Value="#FFFFFF"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Indicator" Storyboard.TargetProperty="Opacity"
+                                                         To="1" Duration="0:0:0.18"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Indicator" Storyboard.TargetProperty="Opacity"
+                                                         To="0" Duration="0:0:0.15"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -210,7 +289,9 @@
         </Setter>
     </Style>
 
-    <!-- Акцентная кнопка -->
+    <CubicEase x:Key="SmoothEase" EasingMode="EaseOut"/>
+
+    <!-- Акцентная кнопка с плавным hover и нажатием -->
     <Style x:Key="PrimaryButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="{StaticResource AccentPrimaryBrush}"/>
         <Setter Property="Foreground" Value="#FFFFFF"/>
@@ -220,6 +301,12 @@
         <Setter Property="Padding" Value="18,10"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <ScaleTransform x:Name="BtnScale" ScaleX="1" ScaleY="1"/>
+            </Setter.Value>
+        </Setter>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -229,6 +316,38 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentSecondaryBrush}"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                         To="1.03" Duration="0:0:0.14" EasingFunction="{StaticResource SmoothEase}"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                         To="1.03" Duration="0:0:0.14" EasingFunction="{StaticResource SmoothEase}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                         To="1.0" Duration="0:0:0.14" EasingFunction="{StaticResource SmoothEase}"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                         To="1.0" Duration="0:0:0.14" EasingFunction="{StaticResource SmoothEase}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                                                         To="0.97" Duration="0:0:0.08"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                                         To="0.97" Duration="0:0:0.08"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
@@ -252,6 +371,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="#3D2E50"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#9B6DFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
@@ -305,7 +425,35 @@
         </Setter>
     </Style>
 
-    <!-- Стиль таблицы DataGrid -->
+    <!-- Анимированная карточка -->
+    <Style x:Key="AnimatedCardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource BgCardBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+        <Setter Property="RenderTransform">
+            <Setter.Value>
+                <TranslateTransform x:Name="CardSlide" Y="0"/>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <EventTrigger RoutedEvent="Loaded">
+                <BeginStoryboard>
+                    <Storyboard>
+                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.28" EasingFunction="{StaticResource SmoothEase}"/>
+                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
+                                         From="12" To="0" Duration="0:0:0.28" EasingFunction="{StaticResource SmoothEase}"/>
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="BorderBrush" Value="#9B6DFF"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Стиль таблицы DataGrid с плавным появлением -->
     <Style TargetType="DataGrid">
         <Setter Property="Background" Value="{StaticResource BgSecondaryBrush}"/>
         <Setter Property="Foreground" Value="#FFFFFF"/>
@@ -323,6 +471,15 @@
         <Setter Property="RowHeight" Value="42"/>
         <Setter Property="FontFamily" Value="Segoe UI Variable, Segoe UI"/>
         <Setter Property="FontSize" Value="13"/>
+        <Style.Triggers>
+            <EventTrigger RoutedEvent="Loaded">
+                <BeginStoryboard>
+                    <Storyboard>
+                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.26" EasingFunction="{StaticResource SmoothEase}"/>
+                    </Storyboard>
+                </BeginStoryboard>
+            </EventTrigger>
+        </Style.Triggers>
     </Style>
 
     <Style TargetType="DataGridColumnHeader">
@@ -360,7 +517,8 @@
             </Setter.Value>
         </Setter>
     </Style>
-    <!-- Кастомный ScrollBar в фиолетовой палитре (без белой полосы Windows) -->
+
+    <!-- Кастомный ScrollBar в фиолетовой палитре -->
     <Style x:Key="ScrollBarThumbStyle" TargetType="Thumb">
         <Setter Property="Background" Value="#483661"/>
         <Setter Property="Template">
@@ -426,5 +584,4 @@
             </Setter.Value>
         </Setter>
     </Style>
-
 </ResourceDictionary>

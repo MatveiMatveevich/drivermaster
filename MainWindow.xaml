@@ -254,12 +254,15 @@
                 </Border>
             </Grid>
 
-            <!-- Встроенное модальное окно внутри приложения -->
-            <Grid Grid.Row="1" Background="#B30E0B14" Visibility="{Binding Dialog.IsOpen, Converter={StaticResource BoolToVis}}">
-                <Border Width="440" MaxWidth="520" Margin="24" VerticalAlignment="Center" HorizontalAlignment="Center"
+            <!-- Встроенное модальное окно с плавным появлением -->
+            <Grid x:Name="DialogOverlay" Grid.Row="1" Background="#B30E0B14" Visibility="{Binding Dialog.IsOpen, Converter={StaticResource BoolToVis}}">
+                <Border x:Name="DialogCard" Width="440" MaxWidth="520" Margin="24" VerticalAlignment="Center" HorizontalAlignment="Center"
                         Background="{StaticResource BgCardBrush}"
                         BorderBrush="{StaticResource AccentPrimaryBrush}"
-                        BorderThickness="1.5" CornerRadius="16" Padding="24">
+                        BorderThickness="1.5" CornerRadius="16" Padding="24" RenderTransformOrigin="0.5,0.5">
+                    <Border.RenderTransform>
+                        <ScaleTransform x:Name="DialogScale" ScaleX="1" ScaleY="1"/>
+                    </Border.RenderTransform>
                     <Border.Effect>
                         <DropShadowEffect Color="#000000" BlurRadius="35" ShadowDepth="6" Opacity="0.7"/>
                     </Border.Effect>

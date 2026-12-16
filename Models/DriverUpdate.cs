@@ -47,4 +47,5 @@ public class DriverUpdate : ObservableObject
     }
 
     internal object? NativeUpdate { get; set; }
+    internal Services.GamingRuntimeSpec? RuntimeSpec { get; set; }
 }
