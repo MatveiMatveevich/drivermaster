@@ -6,6 +6,8 @@
     <helpers:NullToVisibilityConverter x:Key="NullToVis"/>
     <helpers:StringEqualsToBoolConverter x:Key="StrEquals"/>
 
+    <CubicEase x:Key="SmoothEase" EasingMode="EaseOut"/>
+
     <!-- Палитра DriverMaster -->
     <Color x:Key="BgPrimaryColor">#17141D</Color>
     <Color x:Key="BgSecondaryColor">#211B2B</Color>
@@ -289,7 +291,6 @@
         </Setter>
     </Style>
 
-    <CubicEase x:Key="SmoothEase" EasingMode="EaseOut"/>
 
     <!-- Акцентная кнопка с плавным hover и нажатием -->
     <Style x:Key="PrimaryButtonStyle" TargetType="Button">
