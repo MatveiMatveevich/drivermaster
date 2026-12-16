@@ -23,18 +23,18 @@
                     <TextBlock Text="Оформление и локализация" FontSize="16" FontWeight="Bold" Margin="0,0,0,12"/>
                     <Grid Margin="0,8">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="245" Margin="0,0,14,0"/>
+                            <ColumnDefinition Width="255"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Цветовая тема:" VerticalAlignment="Center"/>
+                        <TextBlock Text="Цветовая тема:" VerticalAlignment="Center" Margin="0,0,14,0"/>
                         <ComboBox Grid.Column="1" ItemsSource="{Binding Themes}" SelectedItem="{Binding Settings.ThemeMode}" Height="34"/>
                     </Grid>
                     <Grid Margin="0,8">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="245" Margin="0,0,14,0"/>
+                            <ColumnDefinition Width="255"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="Язык интерфейса:" VerticalAlignment="Center"/>
+                        <TextBlock Text="Язык интерфейса:" VerticalAlignment="Center" Margin="0,0,14,0"/>
                         <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding Settings.Language}" Height="34"/>
                     </Grid>
                 </StackPanel>
