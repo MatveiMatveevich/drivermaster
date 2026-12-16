@@ -8,10 +8,10 @@
         </Grid.RowDefinitions>
 
         <!-- Заголовок и фильтры -->
-        <DockPanel Grid.Row="0" Margin="0,0,0,16">
+        <DockPanel Grid.Row="0" Margin="0,0,0,18">
             <StackPanel DockPanel.Dock="Left">
                 <TextBlock Text="Оборудование и установленные драйверы" FontSize="24" FontWeight="Bold"/>
-                <TextBlock Text="Реальный список PnP-устройств системы из WMI" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                <TextBlock Text="Реальный список PnP-устройств системы из WMI" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,6,0,0"/>
             </StackPanel>
 
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
@@ -43,7 +43,7 @@
             </DataGrid>
 
             <Border Grid.Column="1" Width="330" Margin="14,0,0,0" Background="{StaticResource BgCardBrush}"
-                    BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="18"
+                    BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="14" Padding="18"
                     Visibility="{Binding SelectedDevice, Converter={StaticResource NullToVis}}">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">

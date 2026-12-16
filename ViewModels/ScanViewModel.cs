@@ -60,6 +60,8 @@ public class ScanViewModel : ObservableObject
             StatusText = "Поиск официальных обновлений драйверов...";
             var updProgress = new Progress<string>(s => CurrentStage = s);
             var updates = await _main.UpdateService.SearchDriverUpdatesAsync(devices, updProgress);
+            var missingGaming = await _main.GameRuntimeService.ScanMissingGamingRuntimesAsync(updProgress);
+            updates.InsertRange(0, missingGaming);
 
             _main.DriversVM.SetUpdates(updates);
             OutdatedCount = updates.Count;
@@ -68,6 +70,14 @@ public class ScanViewModel : ObservableObject
             TotalDownloadSize = totalBytes > 0 ? SizeFormatter.FormatBytes(totalBytes) : "0 МБ";
 
             HasScanned = true;
+            int gamingMissingCount = updates.Count(u => u.RuntimeSpec != null);
+            if (gamingMissingCount > 0)
+            {
+                _ = _main.Dialog.ShowInfoAsync(
+                    "Найдены недостающие игровые компоненты",
+                    $"Обнаружено отсутствующих игровых пакетов (DirectX / Visual C++ 2012–2022 / OpenAL): {gamingMissingCount} шт.\n\nВы можете установить их все разом или каждый драйвер по отдельности в разделе «Драйверы»."
+                );
+            }
             StatusText = updates.Count > 0
                 ? $"Найдено обновлений драйверов: {updates.Count}"
                 : "Все драйверы актуальны! Обновления не требуются.";

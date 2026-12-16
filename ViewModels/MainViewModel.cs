@@ -12,6 +12,7 @@ public class MainViewModel : ObservableObject
 
     public DeviceService DeviceService { get; } = new();
     public WindowsUpdateService UpdateService { get; } = new();
+    public GameRuntimeService GameRuntimeService { get; } = new();
     public SystemToolsService ToolsService { get; } = new();
     public LoggingService LoggingService { get; } = new();
     public SettingsService SettingsService { get; } = new();

@@ -7,31 +7,31 @@
             <TextBlock Text="Параметры запуска, безопасности и путей хранения файлов" FontSize="13"
                        Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,20"/>
 
-            <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16">
+            <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="14" Padding="20" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Общие параметры и безопасность" FontSize="16" FontWeight="Bold" Margin="0,0,0,12"/>
-                    <CheckBox Content="Запускать DriverMaster автоматически при входе в Windows" IsChecked="{Binding Settings.AutoStart}" Foreground="#FFFFFF" Margin="0,6"/>
-                    <CheckBox Content="Выполнять проверку обновлений драйверов при запуске программы" IsChecked="{Binding Settings.ScanOnStartup}" Foreground="#FFFFFF" Margin="0,6"/>
-                    <CheckBox Content="Создавать точку восстановления Windows перед установкой драйверов" IsChecked="{Binding Settings.CreateRestorePointBeforeInstall}" Foreground="#FFFFFF" Margin="0,6"/>
-                    <CheckBox Content="Включить плавные анимации интерфейса" IsChecked="{Binding Settings.EnableAnimations}" Foreground="#FFFFFF" Margin="0,6"/>
-                    <CheckBox Content="Показывать системные уведомления о завершении операций" IsChecked="{Binding Settings.ShowNotifications}" Foreground="#FFFFFF" Margin="0,6"/>
+                    <CheckBox Content="Запускать DriverMaster автоматически при входе в Windows" IsChecked="{Binding Settings.AutoStart}" Foreground="#FFFFFF" Margin="0,8"/>
+                    <CheckBox Content="Выполнять проверку обновлений драйверов при запуске программы" IsChecked="{Binding Settings.ScanOnStartup}" Foreground="#FFFFFF" Margin="0,8"/>
+                    <CheckBox Content="Создавать точку восстановления Windows перед установкой драйверов" IsChecked="{Binding Settings.CreateRestorePointBeforeInstall}" Foreground="#FFFFFF" Margin="0,8"/>
+                    <CheckBox Content="Включить плавные анимации интерфейса" IsChecked="{Binding Settings.EnableAnimations}" Foreground="#FFFFFF" Margin="0,8"/>
+                    <CheckBox Content="Показывать системные уведомления о завершении операций" IsChecked="{Binding Settings.ShowNotifications}" Foreground="#FFFFFF" Margin="0,8"/>
                 </StackPanel>
             </Border>
 
-            <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,16">
+            <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="14" Padding="20" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Оформление и локализация" FontSize="16" FontWeight="Bold" Margin="0,0,0,12"/>
-                    <Grid Margin="0,6">
+                    <Grid Margin="0,8">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="220"/>
+                            <ColumnDefinition Width="245" Margin="0,0,14,0"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="Цветовая тема:" VerticalAlignment="Center"/>
                         <ComboBox Grid.Column="1" ItemsSource="{Binding Themes}" SelectedItem="{Binding Settings.ThemeMode}" Height="34"/>
                     </Grid>
-                    <Grid Margin="0,6">
+                    <Grid Margin="0,8">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="220"/>
+                            <ColumnDefinition Width="245" Margin="0,0,14,0"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="Язык интерфейса:" VerticalAlignment="Center"/>
@@ -40,7 +40,7 @@
                 </StackPanel>
             </Border>
 
-            <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="12" Padding="20" Margin="0,0,0,18">
+            <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="14" Padding="20" Margin="0,0,0,18">
                 <StackPanel>
                     <TextBlock Text="Каталоги хранения" FontSize="16" FontWeight="Bold" Margin="0,0,0,12"/>
                     <TextBlock Text="Папка для резервных копий драйверов:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>

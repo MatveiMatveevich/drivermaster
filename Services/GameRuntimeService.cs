@@ -157,7 +157,7 @@ public class GameRuntimeService
                         SizeBytes = spec.ApproxBytes,
                         Description = spec.Description,
                         Source = "Игровой сканер рантаймов",
-                        HardwareId = $"GAMING\\{spec.Id.ToUpperInvariant()}",
+                        HardwareId = $"GAMING\{spec.Id.ToUpperInvariant()}",
                         RequiresReboot = false,
                         Status = "Не найдено — предлагается установить",
                         RuntimeSpec = spec
@@ -237,7 +237,7 @@ public class GameRuntimeService
                 var extractPsi = new ProcessStartInfo
                 {
                     FileName = installerPath,
-                    Arguments = $"/Q /T:\"{extractDir}\"",
+                    Arguments = $"/Q /T:"{extractDir}"",
                     UseShellExecute = false,
                     CreateNoWindow = true
                 };

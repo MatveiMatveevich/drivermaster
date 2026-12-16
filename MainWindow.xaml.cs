@@ -10,6 +10,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Loaded += (_, _) => PlayWindowAppear();
+        StateChanged += (_, _) => UpdateFrameCornerRadius();
         ViewHost.DataContextChanged += (_, _) => PlaySmoothTransition();
         if (DataContext is MainViewModel vm)
         {
@@ -23,6 +25,33 @@ public partial class MainWindow : Window
 
     private bool IsAnimationsEnabled()
         => DataContext is not MainViewModel vm || vm.Settings.EnableAnimations;
+
+    private void UpdateFrameCornerRadius()
+    {
+        if (WindowState == WindowState.Maximized)
+        {
+            RootFrame.CornerRadius = new CornerRadius(0);
+            RootFrame.Margin = new Thickness(6);
+        }
+        else
+        {
+            RootFrame.CornerRadius = new CornerRadius(16);
+            RootFrame.Margin = new Thickness(4);
+        }
+    }
+
+    private void PlayWindowAppear()
+    {
+        if (!IsAnimationsEnabled()) return;
+        var fade = new DoubleAnimation
+        {
+            From = 0.0,
+            To = 1.0,
+            Duration = TimeSpan.FromMilliseconds(260),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        RootFrame.BeginAnimation(OpacityProperty, fade);
+    }
 
     private void PlaySmoothTransition()
     {

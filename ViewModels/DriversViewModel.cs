@@ -36,16 +36,18 @@ public class DriversViewModel : ObservableObject
     public int FailedCount { get => _failedCount; set => SetProperty(ref _failedCount, value); }
     public int RemainingCount { get => _remainingCount; set => SetProperty(ref _remainingCount, value); }
 
+    public bool IsEmpty => Updates.Count == 0;
     public int SelectedCount => Updates.Count(u => u.IsSelected);
     public string SelectedTotalSize => SizeFormatter.FormatBytes(Updates.Where(u => u.IsSelected).Sum(u => u.SizeBytes));
     public string SummaryText => Updates.Count == 0
         ? "Доступных обновлений драйверов не найдено. Нажмите «Повторить поиск» для проверки."
-        : $"Найдено обновлений: {Updates.Count} | Выбрано: {SelectedCount} ({SelectedTotalSize})";
+        : $"Найдено обновлений: {Updates.Count}  •  Выбрано: {SelectedCount} ({SelectedTotalSize})";
 
     public ICommand RescanCommand { get; }
     public ICommand SelectAllCommand { get; }
     public ICommand InstallSelectedCommand { get; }
     public ICommand InstallSingleCommand { get; }
+    public ICommand SelectDriverCommand { get; }
     public ICommand CancelOperationCommand { get; }
     public ICommand CloseDetailsCommand { get; }
 
@@ -66,6 +68,11 @@ public class DriversViewModel : ObservableObject
             if (param is DriverUpdate drv)
                 await InstallBatchAsync(new List<DriverUpdate> { drv });
         }, _ => !IsBusy);
+        SelectDriverCommand = new RelayCommand(param =>
+        {
+            if (param is DriverUpdate drv)
+                SelectedDriver = drv;
+        });
         CancelOperationCommand = new RelayCommand(_ => _cts?.Cancel(), _ => IsBusy);
         CloseDetailsCommand = new RelayCommand(_ => SelectedDriver = null);
     }
@@ -83,6 +90,7 @@ public class DriversViewModel : ObservableObject
 
     private void RefreshTotals()
     {
+        OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(SelectedCount));
         OnPropertyChanged(nameof(SelectedTotalSize));
         OnPropertyChanged(nameof(SummaryText));
@@ -129,15 +137,18 @@ public class DriversViewModel : ObservableObject
                         : "0 МБ";
                     string spdStr = p.speedMBps > 0 ? $"{p.speedMBps:F1} МБ/с" : "—";
                     string etaStr = p.eta.HasValue ? $"{(int)p.eta.Value.TotalMinutes:D2}:{p.eta.Value.Seconds:D2}" : "—";
-                    TransferStats = $"Загружено: {dlStr} из {drv.FormattedSize} | Осталось: {remStr} | Скорость: {spdStr} | Осталось времени: {etaStr}";
+                    TransferStats = $"Загружено: {dlStr} из {drv.FormattedSize}  •  Осталось: {remStr}  •  Скорость: {spdStr}  •  Осталось времени: {etaStr}";
                 });
 
-                var (success, reboot, error) = await _main.UpdateService.DownloadAndInstallSingleAsync(drv, prog, _cts.Token);
+                var (success, reboot, error) = drv.RuntimeSpec != null
+                    ? await _main.GameRuntimeService.DownloadAndInstallRuntimeAsync(drv, prog, _cts.Token)
+                    : await _main.UpdateService.DownloadAndInstallSingleAsync(drv, prog, _cts.Token);
 
                 RemainingCount--;
                 if (success)
                 {
                     InstalledCount++;
+                    drv.IsSelected = false;
                     if (reboot) anyRebootRequired = true;
                     _main.LoggingService.AddEntry(new JournalEntry
                     {
@@ -163,9 +174,14 @@ public class DriversViewModel : ObservableObject
                 _main.JournalVM.Reload();
             }
 
-            string summary = $"Установка драйверов завершена.\n\nУспешно установлено: {InstalledCount}\nОшибок: {FailedCount}";
+            string summary = $"Установка завершена.
+
+Успешно установлено: {InstalledCount}
+Ошибок: {FailedCount}";
             if (anyRebootRequired)
-                summary += "\n\nДля применения изменений требуется перезагрузка компьютера. Вы можете перезагрузить ПК позже.";
+                summary += "
+
+Для применения изменений требуется перезагрузка компьютера. Вы можете перезагрузить ПК позже.";
 
             await _main.Dialog.ShowInfoAsync("Результаты установки", summary, FailedCount > 0 ? "Warning" : "Success");
         }
