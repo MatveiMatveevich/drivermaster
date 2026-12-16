@@ -174,14 +174,9 @@ public class DriversViewModel : ObservableObject
                 _main.JournalVM.Reload();
             }
 
-            string summary = $"Установка завершена.
-
-Успешно установлено: {InstalledCount}
-Ошибок: {FailedCount}";
+            string summary = $"Установка завершена.\n\nУспешно установлено: {InstalledCount}\nОшибок: {FailedCount}";
             if (anyRebootRequired)
-                summary += "
-
-Для применения изменений требуется перезагрузка компьютера. Вы можете перезагрузить ПК позже.";
+                summary += "\n\nДля применения изменений требуется перезагрузка компьютера. Вы можете перезагрузить ПК позже.";
 
             await _main.Dialog.ShowInfoAsync("Результаты установки", summary, FailedCount > 0 ? "Warning" : "Success");
         }
